@@ -1,7 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
 import EditorToolbar from "@/components/EditorToolbar";
 
@@ -19,7 +18,6 @@ const RichTextEditor = forwardRef(function RichTextEditor(
       StarterKit.configure({
         heading: { levels: [1, 2] },
       }),
-      Underline,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
     ],
     content: initialHtml || "<p></p>",
