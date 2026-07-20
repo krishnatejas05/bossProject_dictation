@@ -1,52 +1,67 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "@/pages/Login";
+import DictationPage from "@/pages/DictationPage";
+import { Toaster } from "sonner";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const AUTH_KEY = "lda_auth";
 
-const Home = () => {
-  const helloWorldApi = async () => {
+function useAuth() {
+  const [auth, setAuth] = useState(() => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      return JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    } catch {
+      return null;
     }
+  });
+
+  const login = (data) => {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(data));
+    setAuth(data);
+  };
+  const logout = () => {
+    localStorage.removeItem(AUTH_KEY);
+    setAuth(null);
   };
 
+  return { auth, login, logout };
+}
+
+function App() {
+  const { auth, login, logout } = useAuth();
+
   useEffect(() => {
-    helloWorldApi();
+    document.title = "Legal Dictation Assistant";
   }, []);
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
+    <div className="App min-h-screen bg-[#F8F9FA] text-[#18181B]">
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: { fontFamily: "IBM Plex Sans, sans-serif" },
+        }}
+      />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route
+            path="/login"
+            element={
+              auth ? <Navigate to="/dictation" replace /> : <Login onLogin={login} />
+            }
+          />
+          <Route
+            path="/dictation"
+            element={
+              auth ? (
+                <DictationPage user={auth} onLogout={logout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route path="*" element={<Navigate to={auth ? "/dictation" : "/login"} replace />} />
         </Routes>
       </BrowserRouter>
     </div>
