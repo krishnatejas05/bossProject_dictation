@@ -13,9 +13,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, testId: "nav-dashboard" },
-  { to: "/cases", label: "Cases", icon: FolderKanban, testId: "nav-cases" },
-  { to: "/clients", label: "Clients", icon: Users, testId: "nav-clients" },
-  { to: "/dictation", label: "New Dictation", icon: Sparkles, testId: "nav-dictation" },
+  { to: "/workspaces", label: "Workspaces", icon: FolderKanban, testId: "nav-workspaces" },
   { to: "/subscription", label: "Subscription", icon: CreditCard, testId: "nav-subscription" },
   { to: "/audit", label: "Audit Log", icon: ShieldCheck, testId: "nav-audit" },
 ];

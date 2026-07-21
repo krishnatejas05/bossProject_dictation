@@ -8,10 +8,8 @@ import AppShell from "@/components/AppShell";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Dashboard from "@/pages/Dashboard";
-import Cases from "@/pages/Cases";
-import CaseDetail from "@/pages/CaseDetail";
-import Clients from "@/pages/Clients";
-import DictationPage from "@/pages/DictationPage";
+import Workspaces from "@/pages/Workspaces";
+import Workspace from "@/pages/Workspace";
 import Subscription from "@/pages/Subscription";
 import AuditLogs from "@/pages/AuditLogs";
 import Admin from "@/pages/Admin";
@@ -24,6 +22,12 @@ function RequireAuth() {
 function RequireAdmin() {
   const role = useAuthStore((s) => s.user?.role);
   return role === "admin" ? <Outlet /> : <Navigate to="/dashboard" replace />;
+}
+
+// Preserve /cases/:id bookmarks: forward to /workspaces/:id
+function LegacyCaseRedirect() {
+  const path = window.location.pathname.replace(/^\/cases/, "/workspaces");
+  return <Navigate to={path} replace />;
 }
 
 function App() {
@@ -43,10 +47,13 @@ function App() {
             <Route element={<RequireAuth />}>
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/cases" element={<Cases />} />
-              <Route path="/cases/:id" element={<CaseDetail />} />
-              <Route path="/clients" element={<Clients />} />
-              <Route path="/dictation" element={<DictationPage />} />
+              <Route path="/workspaces" element={<Workspaces />} />
+              <Route path="/workspaces/:id" element={<Workspace />} />
+              {/* Legacy paths — redirect to new URLs so existing bookmarks keep working */}
+              <Route path="/cases" element={<Navigate to="/workspaces" replace />} />
+              <Route path="/cases/:id" element={<LegacyCaseRedirect />} />
+              <Route path="/dictation" element={<Navigate to="/workspaces" replace />} />
+              <Route path="/clients" element={<Navigate to="/workspaces" replace />} />
               <Route path="/subscription" element={<Subscription />} />
               <Route path="/audit" element={<AuditLogs />} />
               <Route element={<RequireAdmin />}>

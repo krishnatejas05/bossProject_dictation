@@ -83,7 +83,7 @@ export default function AISkillsPanel({ editor, caseId }) {
         <div className="px-5 py-3 border-b border-[#E4E4E7] dark:border-[#1F2937] bg-[#FAFAFA] dark:bg-[#111827]">
           <label className="inline-flex items-center gap-2 text-xs text-[#3F3F46] dark:text-[#CBD5E1]" data-testid="use-rag-toggle">
             <input type="checkbox" checked={useRag} onChange={(e) => setUseRag(e.target.checked)} className="accent-[#0F172A]" />
-            Ground answer in this case's knowledge base (RAG)
+            Ground answer in this workspace's reference files
           </label>
         </div>
       )}

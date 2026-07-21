@@ -49,7 +49,7 @@ async def list_cases(
 async def create_case(payload: CaseInput, request: Request, user: User = Depends(get_current_user)):
     db = get_db()
     if not await _plan_allows_new_case(db, user):
-        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, "Case limit reached for your plan. Upgrade to add more.")
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, "Workspace limit reached for your plan. Upgrade to add more.")
     if payload.client_id:
         c = await db[COL_CLIENTS].find_one({"_id": payload.client_id, "owner_id": user.id})
         if not c:

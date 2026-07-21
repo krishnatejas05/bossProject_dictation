@@ -15,9 +15,16 @@ billing, audit logs, Docker, Jenkins CI/CD, Kubernetes, monitoring, and premium 
 - Payments: MOCKED (Stripe scaffolded but not enabled this iteration)
 
 ## User Personas
-- **Advocate (lawyer)**: dictates & drafts; needs case-scoped knowledge and AI skills.
-- **Assistant**: uploads documents, edits transcripts, cannot manage billing.
+- **Advocate (lawyer)**: dictates & drafts inside a **workspace**; uploads reference files that the AI reads; runs AI skills grounded in those files.
+- **Assistant**: uploads reference files, edits transcripts, cannot manage billing.
 - **Admin**: manages users, sees analytics, audit logs for the whole firm.
+
+## Simplified UX model (2026-02-20)
+- **Workspaces = folders**: one workspace per matter, only a name (no client, case-number, court, tags, status). Rename inline.
+- **Reference files** are uploaded per-workspace (PDF/DOCX/TXT ≤25 MB). Drag-drop.
+- **AI grounding is per-workspace**: the "Ground answer in this workspace's reference files" toggle in the AI Skills panel scopes retrieval to just this folder.
+- **Unified workspace page**: editor on the left, References + AI Skills on the right, action bar at the bottom.
+- Sidebar reduced to: Dashboard · Workspaces · Subscription · Audit Log · (Admin).
 
 ## Core capabilities
 1. Auth (register/login/refresh/forgot/reset), JWT+refresh, RBAC (admin/lawyer/assistant)
