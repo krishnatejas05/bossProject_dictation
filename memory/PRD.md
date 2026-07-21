@@ -39,18 +39,19 @@ billing, audit logs, Docker, Jenkins CI/CD, Kubernetes, monitoring, and premium 
 - ✅ Phase 0 assessment (documented in `docs/architecture/README.md`)
 - ✅ Phase 1 DB layer (Motor + Pydantic BaseDocument + indexes + seed)
 - ✅ Phase 2 Auth (JWT+refresh, bcrypt, RBAC, forgot/reset, /me)
-- ✅ Phase 3 Cases (CRUD, search, timeline, client link, plan limit)
+- ✅ Phase 3 Cases (CRUD, search with ReDoS-safe regex, timeline, client link, plan limit)
 - ✅ Phase 4 Documents (upload validation, storage abstraction, auto-ingest)
 - ✅ Phase 5 RAG (case-scoped BM25, grounded prompts, sources, no cross-case leak)
 - ✅ Phase 6 AI Skills (registry + Claude Sonnet 4.5 + credit charging + refund on failure)
 - ✅ Phase 7 Usage tracking (per-user monthly usage record + credit consumption ledger)
-- ✅ Phase 8 Subscriptions (5 plans + upgrade/downgrade/cancel/checkout — MOCKED)
+- ✅ Phase 8 Subscriptions (5 plans + upgrade/downgrade/cancel/checkout — MOCKED; upsert seeds UUID `_id`)
 - ✅ Phase 9 Logging & Audit (structured JSON, secret masking, request-id, audit trail, /audit/logs)
 - ✅ Phase 10 Docker (backend + frontend Dockerfiles + docker-compose)
 - ✅ Phase 11 Jenkinsfile (checkout → lint → test → build → scan → push → deploy → rollback)
 - ✅ Phase 12 K8s manifests (deployments, services, HPA, ingress, secrets, PVC)
 - ✅ Phase 13 Monitoring docs (App Insights + Prometheus + Grafana)
 - ✅ Phase 14 Premium UI (sidebar shell, animated pages, credits badge, popular plan, badges, empty states)
+- ✅ Testing agent iteration 1: 34/34 backend + all frontend flows passing after fix
 
 ## Prioritized backlog (P0/P1/P2)
 ### P1

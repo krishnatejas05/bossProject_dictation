@@ -1,4 +1,5 @@
 """Case management routes."""
+import re
 from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Depends, Request, Query, status
 from typing import List, Optional
@@ -34,10 +35,11 @@ async def list_cases(
     if client_id:
         filt["client_id"] = client_id
     if q:
+        qe = re.escape(q)
         filt["$or"] = [
-            {"title": {"$regex": q, "$options": "i"}},
-            {"case_number": {"$regex": q, "$options": "i"}},
-            {"description": {"$regex": q, "$options": "i"}},
+            {"title": {"$regex": qe, "$options": "i"}},
+            {"case_number": {"$regex": qe, "$options": "i"}},
+            {"description": {"$regex": qe, "$options": "i"}},
         ]
     docs = await get_db()[COL_CASES].find(filt).sort("created_at", -1).to_list(500)
     return [Case.from_mongo(d) for d in docs]

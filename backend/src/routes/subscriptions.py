@@ -133,22 +133,26 @@ async def checkout_mocked(payload: CheckoutInput, user: User = Depends(get_curre
 
 
 async def _change_plan(user: User, plan_key: str, action: str):
+    from ..models import new_id
     db = get_db()
     plan = await db[COL_PLANS].find_one({"plan_key": plan_key})
     if not plan:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Unknown plan")
     now = datetime.now(timezone.utc)
     period_end = now + timedelta(days=30)
-    # Upsert subscription
+    # Upsert subscription — MUST seed _id as UUID string on insert to satisfy schema
     await db[COL_SUBSCRIPTIONS].update_one(
         {"user_id": user.id},
-        {"$set": {
-            "user_id": user.id, "plan_key": plan_key, "status": "active",
-            "current_period_start": now.isoformat(),
-            "current_period_end": period_end.isoformat(),
-            "cancel_at_period_end": False,
-            "updated_at": now.isoformat(),
-        }},
+        {
+            "$setOnInsert": {"_id": new_id(), "created_at": now.isoformat()},
+            "$set": {
+                "user_id": user.id, "plan_key": plan_key, "status": "active",
+                "current_period_start": now.isoformat(),
+                "current_period_end": period_end.isoformat(),
+                "cancel_at_period_end": False,
+                "updated_at": now.isoformat(),
+            },
+        },
         upsert=True,
     )
     # Update user plan_key + top up credits to plan's monthly allowance
