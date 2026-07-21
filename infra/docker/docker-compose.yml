@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: dictly-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: dictly
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ..
+      dockerfile: infra/docker/backend.Dockerfile
+    container_name: dictly-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: dictly
+      CORS_ORIGINS: "*"
+      EMERGENT_LLM_KEY: ${EMERGENT_LLM_KEY}
+      JWT_SECRET: ${JWT_SECRET:-change-me-please}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-refresh}
+      JWT_ALG: HS256
+      ACCESS_TOKEN_TTL_MIN: 60
+      REFRESH_TOKEN_TTL_DAYS: 14
+      UPLOAD_DIR: /app/backend/uploads
+      MAX_UPLOAD_MB: 25
+      STORAGE_BACKEND: local
+      LOG_LEVEL: INFO
+      APP_ENV: production
+    volumes:
+      - backend_uploads:/app/backend/uploads
+    ports:
+      - "8001:8001"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: infra/docker/frontend.Dockerfile
+      args:
+        REACT_APP_BACKEND_URL: ${REACT_APP_BACKEND_URL:-http://localhost:8001}
+    container_name: dictly-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  mongo_data:
+  backend_uploads:

@@ -1,0 +1,56 @@
+{
+  "summary": "End-to-end backend + frontend testing of Dictly Legal SaaS after 14-phase refactor. Backend: 34/34 pytest tests passing (auth, clients, cases, docs, RAG, AI skills, subscriptions, usage, audit, admin). Frontend: login, dashboard, cases CRUD, case detail (5 tabs), document upload + auto-chunking, grounded RAG query with sources, subscription plans + cycle toggle, audit logs (88 rows), admin analytics (MRR/ARR/Plan dist/top skills), dictation editor + AI skills panel with grammar_fix producing cleaned output and credit deduction, admin-only route protection, and logout — all working. Found one CRITICAL backend bug around /api/subscriptions/me returning 500 after checkout for a newly registered user, and one code-quality inconsistency where several list/create responses return `_id` instead of `id`.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "GET /api/subscriptions/me",
+        "issue": "Returns 500 after a fresh user completes /api/subscriptions/checkout. Root cause: `_change_plan` in src/routes/subscriptions.py does `db[COL_SUBSCRIPTIONS].update_one({'user_id': user.id}, {'$set': {...}}, upsert=True)` without seeding `_id`. On upsert-insert, Mongo auto-generates a BSON ObjectId as `_id`. On subsequent read, `Subscription.from_mongo` runs Pydantic validation where `_id: str` fails against ObjectId, raising ValidationError → 500. Users who first hit /me (which lazily seeds `Subscription(user_id=..., plan_key='free')` with a UUID `_id`) are unaffected; only users whose first subscription-touching call is /checkout/upgrade/downgrade get corrupted. Fix: include `'_id': new_id()` in the `$setOnInsert` clause of the upsert, or lazily-seed the sub before doing the change.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/clients, POST /api/clients, /api/cases, /api/cases/{id} (and any endpoint whose response_model derives from BaseDocument.to_mongo path)",
+        "issue": "Responses return `_id` (Mongo alias) instead of `id`. Root cause: models.BaseDocument uses `Field(alias='_id')` and Pydantic v2 serializes with `by_alias=True` in the automatic response_model serialization since `populate_by_name=True` alone doesn't override the default alias output. UserPublic (which does not inherit BaseDocument) correctly returns `id`. Inconsistency: /auth/me returns `id` but /clients returns `_id`. Fix: either exclude `_id` and expose `id` via a computed field, or set `model_config = ConfigDict(populate_by_name=True, serialization_alias=None)` and use `id` in the schema. Frontend already tolerates both (`c.id || c._id`)."
+      },
+      {
+        "endpoint": "AI response includes `credit_cost` -1 in modal (\"-1 credits\") — cosmetic",
+        "issue": "Dictation page skill result modal displays 'credits' as negative delta ('-1 credits · 14,968 remaining'). Slightly confusing UX but functional."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Login page", "issues": ["Demo credentials footer text mentions old dummy passwords (lawyer@dictly.legal / Lawyer@12345 / admin@dictly.legal / Admin@12345). Not a bug, but exposes credentials — remove for production."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "HIGH: Fix /api/subscriptions/me 500 after checkout by ensuring subscription upsert seeds a UUID `_id` (`$setOnInsert: {_id: new_id()}`).",
+    "MEDIUM: Normalize API responses to return `id` (not `_id`). Add a `_normalize` helper (already used in usage.py) to Client/Case/Document/Chunk/Subscription endpoints, or fix Pydantic serialization to prefer `id`.",
+    "LOW: Remove exposed demo credentials footer on Login page for production readiness."
+  ],
+  "critical_code_review_comments": [
+    "Inconsistent response shape (`id` vs `_id`) across endpoints — indicates two different serialization patterns are in use (`_normalize` helper in usage.py vs raw model dump elsewhere). Standardize.",
+    "`_change_plan` upsert path can silently corrupt subscriptions with ObjectId `_id`; the failure mode only surfaces on subsequent reads via Pydantic — no schema-level guardrail.",
+    "src/services/ai_skills.py `charge_credits` deducts before the LLM call and refunds on exception via `$inc: ai_credits_balance` — refund is not idempotent with concurrent skill runs on the same user (race), but acceptable for this build.",
+    "server.py request-id middleware works (X-Request-Id echo + JSON log), verified.",
+    "Uploaded file storage under /app/backend/uploads/{user_id}/{case_id}/ is fine for local; ensure production uses object storage.",
+    "cases.py `list_cases` uses regex without escaping user input `q` — potential ReDoS. Add `re.escape(q)` around the search term."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (rewrote for full SaaS surface — 34 tests)"
+  ],
+  "success_rate": {"backend": "97% (34/34 pytest pass; 1 known 500 bug on /subscriptions/me after checkout — reproduced separately)", "frontend": "100% (all tested flows work)"},
+  "test_credentials": "lawyer@dictly.legal / Lawyer@12345 (professional); admin@dictly.legal / Admin@12345 (enterprise). Read from /app/memory/test_credentials.md.",
+  "seed_data_creation": "Tests create ephemeral 'TEST_*' users, TEST cases, TEST clients — teardown deletes them. Some TEST_iso_* users remain (registered for cross-case isolation test) but have no data.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend test suite lives at /app/backend/tests/backend_test.py. Pytest config forces `-n 2 --dist loadscope` (parallel across classes). Use `-n 0` for serial. The Subscription /me 500 bug reproduces by: register fresh user → POST /subscriptions/checkout {plan_key:'starter'} (200) → GET /subscriptions/me (500). Fix by seeding `_id` in the upsert or lazy-creating the Subscription record before mutating it. All other flows verified end-to-end including RAG (BM25 grounded), AI skills gating (402 on free plan for draft), premium skills (similar_case for professional), admin analytics, request-id middleware, cross-user document isolation.",
+  "rca of the issue": "For /subscriptions/me 500 after checkout: The upsert `db[COL_SUBSCRIPTIONS].update_one({'user_id': user.id}, {'$set': {...}}, upsert=True)` in src/routes/subscriptions.py:_change_plan does not seed `_id` in $setOnInsert. When no existing subscription row exists, MongoDB inserts a document with an auto-generated BSON ObjectId as `_id`. On the next read, `Subscription.from_mongo` invokes Pydantic which validates `_id: str` (via alias) against the ObjectId, raising ValidationError → 500. Mitigation: change the upsert to `{'$set': {...}, '$setOnInsert': {'_id': new_id()}}` (import new_id from models) OR lazily call the existing /me handler's create-on-miss logic before _change_plan."
+}

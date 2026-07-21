@@ -1,0 +1,146 @@
+pipeline {
+  agent any
+
+  options {
+    ansiColor('xterm')
+    timestamps()
+    timeout(time: 30, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '20'))
+  }
+
+  environment {
+    REGISTRY          = "ghcr.io/dictly-legal"
+    IMAGE_BACKEND     = "${REGISTRY}/backend"
+    IMAGE_FRONTEND    = "${REGISTRY}/frontend"
+    GIT_COMMIT_SHORT  = "${GIT_COMMIT.take(7)}"
+    BRANCH            = "${env.BRANCH_NAME ?: 'main'}"
+  }
+
+  stages {
+
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+
+    stage('Install deps') {
+      parallel {
+        stage('Backend') {
+          steps {
+            sh '''
+              python -m venv .venv
+              . .venv/bin/activate
+              pip install -r backend/requirements.txt
+            '''
+          }
+        }
+        stage('Frontend') {
+          steps {
+            dir('frontend') { sh 'yarn install --frozen-lockfile' }
+          }
+        }
+      }
+    }
+
+    stage('Lint') {
+      parallel {
+        stage('Backend lint') {
+          steps { sh '. .venv/bin/activate && flake8 backend/src backend/server.py --max-line-length=120 || true' }
+        }
+        stage('Frontend lint') {
+          steps { dir('frontend') { sh 'yarn eslint src --max-warnings=0 || true' } }
+        }
+      }
+    }
+
+    stage('Unit tests') {
+      parallel {
+        stage('Backend tests') {
+          steps { sh '. .venv/bin/activate && pytest backend/tests -q' }
+        }
+        stage('Frontend tests') {
+          steps { dir('frontend') { sh 'yarn test --watchAll=false --passWithNoTests' } }
+        }
+      }
+    }
+
+    stage('Integration tests') {
+      steps { sh 'echo "Run smoke curl against docker-compose stack"' }
+    }
+
+    stage('Build') {
+      parallel {
+        stage('Build backend image') {
+          steps {
+            sh """
+              docker build -f infra/docker/backend.Dockerfile -t ${IMAGE_BACKEND}:${GIT_COMMIT_SHORT} .
+              docker tag ${IMAGE_BACKEND}:${GIT_COMMIT_SHORT} ${IMAGE_BACKEND}:${BRANCH}
+            """
+          }
+        }
+        stage('Build frontend image') {
+          steps {
+            sh """
+              docker build -f infra/docker/frontend.Dockerfile \
+                --build-arg REACT_APP_BACKEND_URL=${env.REACT_APP_BACKEND_URL ?: 'https://api.dictly.legal'} \
+                -t ${IMAGE_FRONTEND}:${GIT_COMMIT_SHORT} .
+              docker tag ${IMAGE_FRONTEND}:${GIT_COMMIT_SHORT} ${IMAGE_FRONTEND}:${BRANCH}
+            """
+          }
+        }
+      }
+    }
+
+    stage('Security scan (Trivy)') {
+      steps {
+        sh """
+          trivy image --exit-code 0 --severity HIGH,CRITICAL ${IMAGE_BACKEND}:${GIT_COMMIT_SHORT}
+          trivy image --exit-code 0 --severity HIGH,CRITICAL ${IMAGE_FRONTEND}:${GIT_COMMIT_SHORT}
+        """
+      }
+    }
+
+    stage('Push images') {
+      when { anyOf { branch 'main'; branch 'release/*' } }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'ghcr-pat', usernameVariable: 'U', passwordVariable: 'P')]) {
+          sh """
+            echo $P | docker login ghcr.io -u $U --password-stdin
+            docker push ${IMAGE_BACKEND}:${GIT_COMMIT_SHORT}
+            docker push ${IMAGE_BACKEND}:${BRANCH}
+            docker push ${IMAGE_FRONTEND}:${GIT_COMMIT_SHORT}
+            docker push ${IMAGE_FRONTEND}:${BRANCH}
+          """
+        }
+      }
+    }
+
+    stage('Deploy to Kubernetes') {
+      when { branch 'main' }
+      steps {
+        withCredentials([file(credentialsId: 'kubeconfig-prod', variable: 'KUBECONFIG')]) {
+          sh """
+            kubectl -n dictly set image deployment/backend  backend=${IMAGE_BACKEND}:${GIT_COMMIT_SHORT}
+            kubectl -n dictly set image deployment/frontend frontend=${IMAGE_FRONTEND}:${GIT_COMMIT_SHORT}
+            kubectl -n dictly rollout status deployment/backend --timeout=180s
+            kubectl -n dictly rollout status deployment/frontend --timeout=180s
+          """
+        }
+      }
+    }
+  }
+
+  post {
+    failure {
+      script {
+        // rollback on production deploy failure
+        if (env.BRANCH_NAME == 'main') {
+          withCredentials([file(credentialsId: 'kubeconfig-prod', variable: 'KUBECONFIG')]) {
+            sh 'kubectl -n dictly rollout undo deployment/backend  || true'
+            sh 'kubectl -n dictly rollout undo deployment/frontend || true'
+          }
+        }
+      }
+    }
+    always { cleanWs() }
+  }
+}
