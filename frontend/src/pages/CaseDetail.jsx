@@ -100,12 +100,12 @@ export default function CaseDetail() {
   };
 
   if (!c) {
-    return <div className="text-sm text-[#71717A]"><Loader2 className="h-4 w-4 animate-spin inline mr-2" />Loading case…</div>;
+    return <div className="text-sm text-[#71717A] dark:text-[#64748B]"><Loader2 className="h-4 w-4 animate-spin inline mr-2" />Loading case…</div>;
   }
 
   return (
     <div>
-      <button onClick={() => nav("/cases")} className="text-xs text-[#71717A] hover:text-[#0F172A] inline-flex items-center gap-1 mb-3"
+      <button onClick={() => nav("/cases")} className="text-xs text-[#71717A] dark:text-[#64748B] hover:text-[#0F172A] dark:text-[#E2E8F0] inline-flex items-center gap-1 mb-3"
         data-testid="back-to-cases">
         <ArrowLeft className="h-3.5 w-3.5" /> Back to cases
       </button>
@@ -128,7 +128,7 @@ export default function CaseDetail() {
       />
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-[#E4E4E7] mb-6" role="tablist">
+      <div className="flex gap-1 border-b border-[#E4E4E7] dark:border-[#1F2937] mb-6" role="tablist">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -136,8 +136,8 @@ export default function CaseDetail() {
             onClick={() => setTab(t.key)}
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
               tab === t.key
-                ? "border-[#0F172A] text-[#0F172A]"
-                : "border-transparent text-[#71717A] hover:text-[#0F172A]"
+                ? "border-[#0F172A] text-[#0F172A] dark:text-[#E2E8F0]"
+                : "border-transparent text-[#71717A] dark:text-[#64748B] hover:text-[#0F172A] dark:text-[#E2E8F0]"
             }`}
           >
             {t.label}
@@ -165,7 +165,7 @@ export default function CaseDetail() {
               {uploading ? "Uploading…" : "Upload PDF / DOCX / TXT"}
               <input type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={onFile} data-testid="upload-doc-input" />
             </label>
-            <span className="text-xs text-[#71717A]">Max 25MB. Text is auto-indexed into the case knowledge base.</span>
+            <span className="text-xs text-[#71717A] dark:text-[#64748B]">Max 25MB. Text is auto-indexed into the case knowledge base.</span>
           </div>
 
           {docs.length === 0 ? (
@@ -173,20 +173,20 @@ export default function CaseDetail() {
               description="Upload evidence, briefs, or judgments — they'll be indexed for RAG queries."
               testId="docs-empty" />
           ) : (
-            <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm overflow-hidden">
+            <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm overflow-hidden">
               {docs.map((d) => (
                 <div key={d.id || d._id} data-testid={`doc-row-${d.id || d._id}`}
-                  className="flex items-center justify-between px-5 py-3 border-b last:border-b-0 border-[#F4F4F5]">
+                  className="flex items-center justify-between px-5 py-3 border-b last:border-b-0 border-[#F4F4F5] dark:border-[#1F2937]">
                   <div className="min-w-0">
-                    <div className="font-medium text-[#0F172A] truncate">{d.original_name}</div>
-                    <div className="text-xs text-[#71717A] mt-0.5">
+                    <div className="font-medium text-[#0F172A] dark:text-[#E2E8F0] truncate">{d.original_name}</div>
+                    <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-0.5">
                       {(d.size_bytes / 1024).toFixed(1)} KB · {d.chunks_count} chunks ·{" "}
                       {new Date(d.created_at).toLocaleString()}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <a href={documentsApi.downloadUrl(id, d.id || d._id) + `?_=${Date.now()}`} target="_blank" rel="noreferrer"
-                      className="text-xs text-[#0F172A] hover:underline inline-flex items-center gap-1">
+                      className="text-xs text-[#0F172A] dark:text-[#E2E8F0] hover:underline inline-flex items-center gap-1">
                       <Download className="h-3.5 w-3.5" /> Download
                     </a>
                     <button onClick={() => removeDoc(d.id || d._id)} data-testid={`doc-delete-${d.id || d._id}`}
@@ -203,23 +203,23 @@ export default function CaseDetail() {
 
       {tab === "knowledge" && (
         <div>
-          <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm p-5">
+          <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm p-5">
             <div className="flex items-center gap-2 mb-3">
-              <BookOpen className="h-4 w-4 text-[#0F172A]" />
-              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A]">Ask the case knowledge base</h3>
+              <BookOpen className="h-4 w-4 text-[#0F172A] dark:text-[#E2E8F0]" />
+              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">Ask the case knowledge base</h3>
             </div>
-            <p className="text-sm text-[#52525B] mb-4">
+            <p className="text-sm text-[#52525B] dark:text-[#94A3B8] mb-4">
               Queries are scoped strictly to this case's uploaded documents. Cross-case data leakage is prevented.
-              <span className="text-[#71717A]"> · 5 AI credits per query</span>
+              <span className="text-[#71717A] dark:text-[#64748B]"> · 5 AI credits per query</span>
             </p>
             <div className="flex items-center gap-2">
-              <div className="flex-1 flex items-center gap-2 border border-[#E4E4E7] rounded-md px-3 py-2.5 bg-white focus-within:ring-2 focus-within:ring-[#0F172A] focus-within:ring-offset-2">
-                <Search className="h-4 w-4 text-[#71717A]" />
+              <div className="flex-1 flex items-center gap-2 border border-[#E4E4E7] dark:border-[#1F2937] rounded-md px-3 py-2.5 bg-white dark:bg-[#111827] focus-within:ring-2 focus-within:ring-[#0F172A] focus-within:ring-offset-2">
+                <Search className="h-4 w-4 text-[#71717A] dark:text-[#64748B]" />
                 <input
                   data-testid="rag-input"
                   value={ragQ} onChange={(e) => setRagQ(e.target.value)}
                   placeholder="e.g. What did the FIR say about the alleged assault?"
-                  className="flex-1 bg-transparent outline-none text-sm placeholder:text-[#A1A1AA]"
+                  className="flex-1 bg-transparent outline-none text-sm placeholder:text-[#A1A1AA] dark:placeholder:text-[#475569]"
                   onKeyDown={(e) => e.key === "Enter" && runRag()}
                 />
               </div>
@@ -231,35 +231,35 @@ export default function CaseDetail() {
 
             {ragAns && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                className="mt-6 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] p-4"
+                className="mt-6 rounded-md border border-[#E4E4E7] dark:border-[#1F2937] bg-[#FAFAFA] dark:bg-[#111827] p-4"
                 data-testid="rag-answer">
-                <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A] mb-2">
+                <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A] dark:text-[#64748B] mb-2">
                   Answer {ragAns.grounded ? "· grounded" : "· no matching context"}
                 </div>
-                <div className="text-sm text-[#0F172A] whitespace-pre-wrap leading-relaxed">
+                <div className="text-sm text-[#0F172A] dark:text-[#E2E8F0] whitespace-pre-wrap leading-relaxed">
                   {ragAns.answer}
                 </div>
                 {ragAns.sources?.length > 0 && (
                   <div className="mt-4">
-                    <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A] mb-2">Sources</div>
+                    <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A] dark:text-[#64748B] mb-2">Sources</div>
                     <div className="space-y-2">
                       {ragAns.sources.map((s, i) => (
-                        <div key={i} className="text-xs text-[#52525B] bg-white rounded border border-[#E4E4E7] p-3">
-                          <span className="text-[#0F172A] font-medium">[{i + 1}] </span>
+                        <div key={i} className="text-xs text-[#52525B] dark:text-[#94A3B8] bg-white dark:bg-[#111827] rounded border border-[#E4E4E7] dark:border-[#1F2937] p-3">
+                          <span className="text-[#0F172A] dark:text-[#E2E8F0] font-medium">[{i + 1}] </span>
                           {s.preview}
-                          <span className="text-[#71717A]"> — p.{s.page_number || "?"} · score {s.score}</span>
+                          <span className="text-[#71717A] dark:text-[#64748B]"> — p.{s.page_number || "?"} · score {s.score}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
-                <p className="mt-3 text-[10px] text-[#71717A] italic">{ragAns.disclaimer}</p>
+                <p className="mt-3 text-[10px] text-[#71717A] dark:text-[#64748B] italic">{ragAns.disclaimer}</p>
               </motion.div>
             )}
           </div>
 
-          <div className="mt-4 text-xs text-[#71717A]">
-            KB size: <span className="text-[#0F172A] font-medium">{stats.chunks} chunks</span> from <span className="text-[#0F172A] font-medium">{stats.documents} documents</span>
+          <div className="mt-4 text-xs text-[#71717A] dark:text-[#64748B]">
+            KB size: <span className="text-[#0F172A] dark:text-[#E2E8F0] font-medium">{stats.chunks} chunks</span> from <span className="text-[#0F172A] dark:text-[#E2E8F0] font-medium">{stats.documents} documents</span>
           </div>
         </div>
       )}
@@ -271,16 +271,16 @@ export default function CaseDetail() {
             action={<Btn onClick={() => nav(`/dictation?case=${id}`)}>Start dictation</Btn>}
             testId="transcripts-empty" />
         ) : (
-          <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm overflow-hidden">
+          <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm overflow-hidden">
             {transcripts.map((t) => (
-              <div key={t.id || t._id} className="px-5 py-4 border-b last:border-b-0 border-[#F4F4F5]"
+              <div key={t.id || t._id} className="px-5 py-4 border-b last:border-b-0 border-[#F4F4F5] dark:border-[#1F2937]"
                 data-testid={`transcript-row-${t.id || t._id}`}>
-                <div className="font-medium text-[#0F172A]">{t.title}</div>
-                <div className="text-xs text-[#71717A] mt-0.5">
+                <div className="font-medium text-[#0F172A] dark:text-[#E2E8F0]">{t.title}</div>
+                <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-0.5">
                   {t.language} · {Math.round((t.duration_seconds || 0) / 60)} min · {new Date(t.created_at).toLocaleString()}
                 </div>
                 {t.plain_text && (
-                  <p className="mt-2 text-sm text-[#52525B] line-clamp-3">{t.plain_text}</p>
+                  <p className="mt-2 text-sm text-[#52525B] dark:text-[#94A3B8] line-clamp-3">{t.plain_text}</p>
                 )}
               </div>
             ))}
@@ -292,14 +292,14 @@ export default function CaseDetail() {
         timeline.length === 0 ? (
           <EmptyState icon={Clock} title="No timeline events" description="Events appear here as you upload documents and save transcripts." testId="timeline-empty" />
         ) : (
-          <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm">
+          <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm">
             {timeline.map((ev, i) => (
-              <div key={i} className="flex items-start gap-3 px-5 py-4 border-b last:border-b-0 border-[#F4F4F5]"
+              <div key={i} className="flex items-start gap-3 px-5 py-4 border-b last:border-b-0 border-[#F4F4F5] dark:border-[#1F2937]"
                 data-testid={`timeline-event-${i}`}>
                 <div className="mt-1 h-2 w-2 rounded-full bg-[#0F172A] flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm text-[#0F172A]">{ev.title}</div>
-                  <div className="text-xs text-[#71717A] mt-0.5">{new Date(ev.ts).toLocaleString()} · {ev.type}</div>
+                  <div className="text-sm text-[#0F172A] dark:text-[#E2E8F0]">{ev.title}</div>
+                  <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-0.5">{new Date(ev.ts).toLocaleString()} · {ev.type}</div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-[#A1A1AA]" />
               </div>
@@ -313,9 +313,9 @@ export default function CaseDetail() {
 
 function InfoCard({ label, value }) {
   return (
-    <div className="rounded-lg border border-[#E4E4E7] bg-white p-4">
-      <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A]">{label}</div>
-      <div className="mt-2 text-sm font-medium text-[#0F172A]">{value}</div>
+    <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] p-4">
+      <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A] dark:text-[#64748B]">{label}</div>
+      <div className="mt-2 text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0]">{value}</div>
     </div>
   );
 }

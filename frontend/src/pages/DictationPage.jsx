@@ -204,14 +204,14 @@ export default function DictationPage() {
 
       {/* Case selector when none is set */}
       {!caseId && (
-        <div className="mb-6 rounded-md border border-dashed border-[#E4E4E7] bg-white p-4 flex items-center gap-3">
-          <FolderKanban className="h-4 w-4 text-[#71717A]" />
-          <span className="text-sm text-[#52525B]">
+        <div className="mb-6 rounded-md border border-dashed border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] p-4 flex items-center gap-3">
+          <FolderKanban className="h-4 w-4 text-[#71717A] dark:text-[#64748B]" />
+          <span className="text-sm text-[#52525B] dark:text-[#94A3B8]">
             Attach this dictation to a case to enable RAG and save the transcript.
           </span>
           <select
             data-testid="attach-case-select"
-            className="ml-auto text-sm border border-[#E4E4E7] rounded-md px-2 py-1.5 bg-white"
+            className="ml-auto text-sm border border-[#E4E4E7] dark:border-[#1F2937] rounded-md px-2 py-1.5 bg-white dark:bg-[#111827]"
             onChange={(e) => e.target.value && setParams({ case: e.target.value })}
             defaultValue=""
           >
@@ -240,18 +240,18 @@ export default function DictationPage() {
       />
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
-        <section className="bg-white border border-[#E4E4E7] rounded-lg shadow-sm">
+        <section className="bg-white dark:bg-[#111827] border border-[#E4E4E7] dark:border-[#1F2937] rounded-lg shadow-sm">
           <RichTextEditor
             ref={editorRef} onAutosave={handleAutosave} interim={interim}
             initialHtml={storage.getTranscript()}
           />
-          <div className="flex items-center justify-between px-6 py-3 border-t border-[#E4E4E7] bg-[#FAFAFA] rounded-b-lg">
-            <span data-testid="autosave-status" className="text-xs text-[#71717A]">
+          <div className="flex items-center justify-between px-6 py-3 border-t border-[#E4E4E7] dark:border-[#1F2937] bg-[#FAFAFA] dark:bg-[#111827] rounded-b-lg">
+            <span data-testid="autosave-status" className="text-xs text-[#71717A] dark:text-[#64748B]">
               {autosaveMsg || "Autosave ready"}
             </span>
-            <span className="text-xs text-[#71717A]">
-              Language: <span className="text-[#0F172A]">{languageLabel}</span> · Duration:{" "}
-              <span className="text-[#0F172A] tabular-nums">{Math.floor(duration / 60)}m {duration % 60}s</span>
+            <span className="text-xs text-[#71717A] dark:text-[#64748B]">
+              Language: <span className="text-[#0F172A] dark:text-[#E2E8F0]">{languageLabel}</span> · Duration:{" "}
+              <span className="text-[#0F172A] dark:text-[#E2E8F0] tabular-nums">{Math.floor(duration / 60)}m {duration % 60}s</span>
             </span>
           </div>
         </section>
@@ -266,43 +266,43 @@ export default function DictationPage() {
           Grammar Check
         </button>
         <button data-testid="copy-clipboard-btn" onClick={handleCopy}
-          className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] bg-white px-4 py-2.5 text-sm font-medium text-[#0F172A] hover:bg-[#F4F4F5] transition-colors">
+          className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0] hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937] transition-colors">
           <Copy className="h-4 w-4" /> Copy to Clipboard
         </button>
         <button data-testid="save-pdf-btn" onClick={handleExportPdf}
-          className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] bg-white px-4 py-2.5 text-sm font-medium text-[#0F172A] hover:bg-[#F4F4F5] transition-colors">
+          className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0] hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937] transition-colors">
           <FileDown className="h-4 w-4" /> Save as PDF
         </button>
         <button data-testid="save-docx-btn" onClick={handleExportDocx}
-          className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] bg-white px-4 py-2.5 text-sm font-medium text-[#0F172A] hover:bg-[#F4F4F5] transition-colors">
+          className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0] hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937] transition-colors">
           <FileDown className="h-4 w-4" /> Save as DOCX
         </button>
         <button data-testid="clear-transcript-btn" onClick={() => setConfirmClear(true)}
-          className="ml-auto inline-flex items-center gap-2 rounded-md border border-[#DC2626]/30 bg-white px-4 py-2.5 text-sm font-medium text-[#DC2626] hover:bg-[#FEF2F2] transition-colors">
+          className="ml-auto inline-flex items-center gap-2 rounded-md border border-[#DC2626]/30 bg-white dark:bg-[#111827] px-4 py-2.5 text-sm font-medium text-[#DC2626] hover:bg-[#FEF2F2] transition-colors">
           <Trash2 className="h-4 w-4" /> Clear
         </button>
       </section>
 
-      <p className="mt-8 text-[11px] leading-relaxed text-[#71717A] max-w-3xl">
+      <p className="mt-8 text-[11px] leading-relaxed text-[#71717A] dark:text-[#64748B] max-w-3xl">
         AI-generated content is only a drafting aid. Please review and validate all legal content before use.
       </p>
 
       {confirmClear && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
           <div data-testid="clear-confirm-dialog"
-            className="w-full max-w-md rounded-lg bg-white border border-[#E4E4E7] shadow-lg p-6">
+            className="w-full max-w-md rounded-lg bg-white dark:bg-[#111827] border border-[#E4E4E7] dark:border-[#1F2937] shadow-lg p-6">
             <div className="flex items-center gap-3">
               <div className="h-9 w-9 rounded-full bg-[#FEE2E2] text-[#DC2626] grid place-items-center">
                 <Trash2 className="h-4 w-4" />
               </div>
-              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A]">Clear this transcript?</h3>
+              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">Clear this transcript?</h3>
             </div>
-            <p className="mt-3 text-sm text-[#52525B]">
+            <p className="mt-3 text-sm text-[#52525B] dark:text-[#94A3B8]">
               This clears the editor and local browser storage. Any transcript saved to a case is unaffected.
             </p>
             <div className="mt-6 flex justify-end gap-3">
               <button data-testid="clear-cancel-btn" onClick={() => setConfirmClear(false)}
-                className="rounded-md border border-[#E4E4E7] px-4 py-2 text-sm text-[#0F172A] hover:bg-[#F4F4F5] transition-colors">
+                className="rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-4 py-2 text-sm text-[#0F172A] dark:text-[#E2E8F0] hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937] transition-colors">
                 Cancel
               </button>
               <button data-testid="clear-confirm-btn" onClick={handleClear}

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { Toaster } from "sonner";
+import { ThemeProvider } from "next-themes";
 import { useAuthStore } from "@/lib/auth";
 import AppShell from "@/components/AppShell";
 import Login from "@/pages/Login";
@@ -28,29 +29,35 @@ function RequireAdmin() {
 function App() {
   useEffect(() => { document.title = "Dictly Legal · AI Legal OS"; }, []);
   return (
-    <div className="App min-h-screen bg-[#F8F9FA] text-[#18181B]">
-      <Toaster position="bottom-right" toastOptions={{ style: { fontFamily: "IBM Plex Sans, sans-serif" } }} />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route element={<RequireAuth />}>
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/cases" element={<Cases />} />
-            <Route path="/cases/:id" element={<CaseDetail />} />
-            <Route path="/clients" element={<Clients />} />
-            <Route path="/dictation" element={<DictationPage />} />
-            <Route path="/subscription" element={<Subscription />} />
-            <Route path="/audit" element={<AuditLogs />} />
-            <Route element={<RequireAdmin />}>
-              <Route path="/admin" element={<Admin />} />
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="dictly_theme">
+      <div className="App min-h-screen bg-[#F8F9FA] dark:bg-[#0B0F14] text-[#18181B] dark:text-[#E2E8F0]">
+        <Toaster
+          position="bottom-right"
+          theme="system"
+          toastOptions={{ style: { fontFamily: "IBM Plex Sans, sans-serif" } }}
+        />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route element={<RequireAuth />}>
+              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/cases" element={<Cases />} />
+              <Route path="/cases/:id" element={<CaseDetail />} />
+              <Route path="/clients" element={<Clients />} />
+              <Route path="/dictation" element={<DictationPage />} />
+              <Route path="/subscription" element={<Subscription />} />
+              <Route path="/audit" element={<AuditLogs />} />
+              <Route element={<RequireAdmin />}>
+                <Route path="/admin" element={<Admin />} />
+              </Route>
             </Route>
-          </Route>
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </div>
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </div>
+    </ThemeProvider>
   );
 }
 

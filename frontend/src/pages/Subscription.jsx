@@ -53,12 +53,12 @@ export default function Subscription() {
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="rounded-lg border border-[#E4E4E7] bg-white p-5">
-          <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A]">Current plan</div>
-          <div className="mt-2 font-serif-heading text-2xl font-bold text-[#0F172A] capitalize">
+        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] p-5">
+          <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A] dark:text-[#64748B]">Current plan</div>
+          <div className="mt-2 font-serif-heading text-2xl font-bold text-[#0F172A] dark:text-[#E2E8F0] capitalize">
             {currentPlan}
           </div>
-          <div className="text-xs text-[#71717A] mt-1">
+          <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-1">
             Renews: {me?.subscription?.current_period_end ? new Date(me.subscription.current_period_end).toLocaleDateString() : "—"}
           </div>
           {currentPlan !== "free" && (
@@ -67,33 +67,33 @@ export default function Subscription() {
             </button>
           )}
         </div>
-        <div className="rounded-lg border border-[#E4E4E7] bg-white p-5">
-          <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A]">AI credits</div>
-          <div className="mt-2 font-serif-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] p-5">
+          <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A] dark:text-[#64748B]">AI credits</div>
+          <div className="mt-2 font-serif-heading text-2xl font-bold text-[#0F172A] dark:text-[#E2E8F0] tabular-nums">
             {(user?.ai_credits_balance ?? 0).toLocaleString("en-IN")}
           </div>
-          <div className="text-xs text-[#71717A] mt-1">{(usage?.ai_credits_used ?? 0).toLocaleString("en-IN")} used this month</div>
+          <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-1">{(usage?.ai_credits_used ?? 0).toLocaleString("en-IN")} used this month</div>
         </div>
-        <div className="rounded-lg border border-[#E4E4E7] bg-white p-5">
-          <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A]">Storage used</div>
-          <div className="mt-2 font-serif-heading text-2xl font-bold text-[#0F172A] tabular-nums">
+        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] p-5">
+          <div className="text-[11px] uppercase tracking-[0.2em] text-[#71717A] dark:text-[#64748B]">Storage used</div>
+          <div className="mt-2 font-serif-heading text-2xl font-bold text-[#0F172A] dark:text-[#E2E8F0] tabular-nums">
             {((usage?.storage_consumed_bytes ?? 0) / (1024 * 1024)).toFixed(1)} MB
           </div>
-          <div className="text-xs text-[#71717A] mt-1">Across all cases</div>
+          <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-1">Across all cases</div>
         </div>
       </div>
 
       <div className="flex items-center gap-2 mb-4">
-        <span className="text-sm text-[#52525B]">Billing:</span>
+        <span className="text-sm text-[#52525B] dark:text-[#94A3B8]">Billing:</span>
         <button
           data-testid="cycle-monthly"
           onClick={() => setBillingCycle("monthly")}
-          className={`text-xs px-3 py-1.5 rounded-md border ${billingCycle === "monthly" ? "bg-[#0F172A] text-white border-[#0F172A]" : "bg-white border-[#E4E4E7] text-[#0F172A]"}`}
+          className={`text-xs px-3 py-1.5 rounded-md border ${billingCycle === "monthly" ? "bg-[#0F172A] text-white border-[#0F172A]" : "bg-white dark:bg-[#111827] border-[#E4E4E7] dark:border-[#1F2937] text-[#0F172A] dark:text-[#E2E8F0]"}`}
         >Monthly</button>
         <button
           data-testid="cycle-yearly"
           onClick={() => setBillingCycle("yearly")}
-          className={`text-xs px-3 py-1.5 rounded-md border ${billingCycle === "yearly" ? "bg-[#0F172A] text-white border-[#0F172A]" : "bg-white border-[#E4E4E7] text-[#0F172A]"}`}
+          className={`text-xs px-3 py-1.5 rounded-md border ${billingCycle === "yearly" ? "bg-[#0F172A] text-white border-[#0F172A]" : "bg-white dark:bg-[#111827] border-[#E4E4E7] dark:border-[#1F2937] text-[#0F172A] dark:text-[#E2E8F0]"}`}
         >Yearly (save ~17%)</button>
       </div>
 
@@ -106,24 +106,24 @@ export default function Subscription() {
               key={p.plan_key}
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               data-testid={`plan-${p.plan_key}`}
-              className={`rounded-lg border ${p.is_popular ? "border-[#0F172A] ring-2 ring-[#0F172A]/10" : "border-[#E4E4E7]"} bg-white shadow-sm p-5 flex flex-col`}
+              className={`rounded-lg border ${p.is_popular ? "border-[#0F172A] ring-2 ring-[#0F172A]/10" : "border-[#E4E4E7] dark:border-[#1F2937]"} bg-white dark:bg-[#111827] shadow-sm p-5 flex flex-col`}
             >
               <div className="flex items-center justify-between">
-                <div className="font-serif-heading text-lg font-bold text-[#0F172A]">{p.name}</div>
+                <div className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">{p.name}</div>
                 {p.is_popular && <Badge tone="accent"><Star className="h-3 w-3 mr-1 inline" />Popular</Badge>}
               </div>
-              <div className="text-xs text-[#71717A] mt-1 min-h-8">{p.tagline}</div>
+              <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-1 min-h-8">{p.tagline}</div>
               <div className="mt-4">
-                <span className="font-serif-heading text-3xl font-bold text-[#0F172A]">
+                <span className="font-serif-heading text-3xl font-bold text-[#0F172A] dark:text-[#E2E8F0]">
                   {p.plan_key === "enterprise" ? "Custom" : `₹${price.toLocaleString("en-IN")}`}
                 </span>
-                <span className="text-xs text-[#71717A] ml-1">
+                <span className="text-xs text-[#71717A] dark:text-[#64748B] ml-1">
                   {p.plan_key !== "enterprise" && (billingCycle === "yearly" ? "/year" : "/mo")}
                 </span>
               </div>
               <div className="mt-4 space-y-1.5">
                 {(p.features || []).slice(0, 8).map((f) => (
-                  <div key={f} className="flex items-start gap-2 text-xs text-[#3F3F46]">
+                  <div key={f} className="flex items-start gap-2 text-xs text-[#3F3F46] dark:text-[#CBD5E1]">
                     <Check className="h-3.5 w-3.5 text-[#16A34A] mt-0.5 flex-shrink-0" /> {f}
                   </div>
                 ))}
@@ -146,25 +146,25 @@ export default function Subscription() {
       </div>
 
       <div className="mt-8">
-        <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] mb-3">Billing history</h3>
+        <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0] mb-3">Billing history</h3>
         {invoices.length === 0 ? (
-          <div className="text-sm text-[#71717A]">No invoices yet. Free plan is on us.</div>
+          <div className="text-sm text-[#71717A] dark:text-[#64748B]">No invoices yet. Free plan is on us.</div>
         ) : (
-          <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm overflow-hidden">
+          <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm overflow-hidden">
             {invoices.map((inv) => (
-              <div key={inv.id} className="flex items-center justify-between px-5 py-3 border-b last:border-b-0 border-[#F4F4F5]">
+              <div key={inv.id} className="flex items-center justify-between px-5 py-3 border-b last:border-b-0 border-[#F4F4F5] dark:border-[#1F2937]">
                 <div>
-                  <div className="text-sm font-medium text-[#0F172A]">{inv.number}</div>
-                  <div className="text-xs text-[#71717A] mt-0.5">{inv.plan_key} · {new Date(inv.created_at).toLocaleDateString()}</div>
+                  <div className="text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0]">{inv.number}</div>
+                  <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-0.5">{inv.plan_key} · {new Date(inv.created_at).toLocaleDateString()}</div>
                 </div>
-                <div className="text-sm font-medium text-[#0F172A] tabular-nums">₹{(inv.amount_inr || 0).toLocaleString("en-IN")}</div>
+                <div className="text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0] tabular-nums">₹{(inv.amount_inr || 0).toLocaleString("en-IN")}</div>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <p className="mt-8 text-[11px] text-[#71717A] italic">
+      <p className="mt-8 text-[11px] text-[#71717A] dark:text-[#64748B] italic">
         Billing is currently MOCKED in this iteration — plan changes update your workspace instantly for testing. Stripe integration
         is scaffolded and can be enabled without code changes to the frontend.
       </p>

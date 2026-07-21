@@ -49,13 +49,13 @@ export default function Clients() {
         <EmptyState icon={Users} title="No clients yet" description="Add a client to associate them with cases."
           action={<Btn onClick={() => setShowNew(true)} data-testid="empty-new-client-btn">Add client</Btn>} testId="clients-empty" />
       ) : (
-        <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm overflow-hidden">
+        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm overflow-hidden">
           {items.map((c) => (
             <div key={c.id || c._id} data-testid={`client-row-${c.id || c._id}`}
-              className="flex items-center justify-between px-5 py-4 border-b last:border-b-0 border-[#F4F4F5]">
+              className="flex items-center justify-between px-5 py-4 border-b last:border-b-0 border-[#F4F4F5] dark:border-[#1F2937]">
               <div className="min-w-0">
-                <div className="font-medium text-[#0F172A] truncate">{c.name}</div>
-                <div className="text-xs text-[#71717A] mt-0.5 truncate">
+                <div className="font-medium text-[#0F172A] dark:text-[#E2E8F0] truncate">{c.name}</div>
+                <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-0.5 truncate">
                   {[c.company, c.email, c.phone].filter(Boolean).join(" · ") || "No contact details"}
                 </div>
               </div>
@@ -72,11 +72,11 @@ export default function Clients() {
         <div className="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
             data-testid="new-client-modal"
-            className="w-full max-w-lg rounded-lg bg-white border border-[#E4E4E7] shadow-lg">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7]">
-              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A]">New client</h3>
-              <button onClick={() => setShowNew(false)} className="p-1 rounded hover:bg-[#F4F4F5]">
-                <X className="h-4 w-4 text-[#71717A]" />
+            className="w-full max-w-lg rounded-lg bg-white dark:bg-[#111827] border border-[#E4E4E7] dark:border-[#1F2937] shadow-lg">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7] dark:border-[#1F2937]">
+              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">New client</h3>
+              <button onClick={() => setShowNew(false)} className="p-1 rounded hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937]">
+                <X className="h-4 w-4 text-[#71717A] dark:text-[#64748B]" />
               </button>
             </div>
             <form onSubmit={submit} className="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -85,15 +85,15 @@ export default function Clients() {
                 ["company", "Company"], ["notes", "Notes"],
               ].map(([k, l, req]) => (
                 <label key={k} className={k === "notes" ? "col-span-2" : ""}>
-                  <span className="text-xs uppercase tracking-[0.2em] font-medium text-[#52525B]">{l}</span>
+                  <span className="text-xs uppercase tracking-[0.2em] font-medium text-[#52525B] dark:text-[#94A3B8]">{l}</span>
                   {k === "notes" ? (
                     <textarea rows={2} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
                       data-testid={`new-client-${k}`}
-                      className="mt-2 w-full rounded-md border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
+                      className="mt-2 w-full rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
                   ) : (
                     <input required={!!req} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
                       data-testid={`new-client-${k}`}
-                      className="mt-2 w-full rounded-md border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
+                      className="mt-2 w-full rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
                   )}
                 </label>
               ))}

@@ -22,19 +22,19 @@ export default function AuditLogs() {
         <EmptyState icon={ShieldCheck} title="No audit events yet"
           description="Actions like login, case creation, document upload appear here." testId="audit-empty" />
       ) : (
-        <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm overflow-hidden">
-          <div className="grid grid-cols-[auto_1fr_auto] text-[11px] uppercase tracking-[0.2em] text-[#71717A] px-5 py-3 border-b border-[#E4E4E7]">
+        <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm overflow-hidden">
+          <div className="grid grid-cols-[auto_1fr_auto] text-[11px] uppercase tracking-[0.2em] text-[#71717A] dark:text-[#64748B] px-5 py-3 border-b border-[#E4E4E7] dark:border-[#1F2937]">
             <span>Action</span><span className="ml-4">Entity</span><span>Time</span>
           </div>
           {logs.map((l) => (
             <div key={l.id} data-testid={`audit-row-${l.id}`}
-              className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-3 border-b last:border-b-0 border-[#F4F4F5]">
+              className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-3 border-b last:border-b-0 border-[#F4F4F5] dark:border-[#1F2937]">
               <Badge tone={TONES[l.action] || "neutral"}>{l.action}</Badge>
               <div className="min-w-0">
-                <div className="text-sm text-[#0F172A] truncate">{l.entity_type} / {l.entity_id || "—"}</div>
-                <div className="text-xs text-[#71717A] mt-0.5">req {l.request_id || "—"} · ip {l.ip_address || "—"}</div>
+                <div className="text-sm text-[#0F172A] dark:text-[#E2E8F0] truncate">{l.entity_type} / {l.entity_id || "—"}</div>
+                <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-0.5">req {l.request_id || "—"} · ip {l.ip_address || "—"}</div>
               </div>
-              <div className="text-xs text-[#71717A]">{new Date(l.timestamp).toLocaleString()}</div>
+              <div className="text-xs text-[#71717A] dark:text-[#64748B]">{new Date(l.timestamp).toLocaleString()}</div>
             </div>
           ))}
         </div>

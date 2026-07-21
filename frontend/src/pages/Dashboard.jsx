@@ -55,11 +55,11 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-          className="lg:col-span-2 rounded-lg border border-[#E4E4E7] bg-white shadow-sm">
-          <div className="px-6 py-4 border-b border-[#E4E4E7] flex items-center justify-between">
+          className="lg:col-span-2 rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm">
+          <div className="px-6 py-4 border-b border-[#E4E4E7] dark:border-[#1F2937] flex items-center justify-between">
             <div>
-              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A]">Recent cases</h3>
-              <p className="text-xs text-[#71717A]">Your most recently updated matters</p>
+              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">Recent cases</h3>
+              <p className="text-xs text-[#71717A] dark:text-[#64748B]">Your most recently updated matters</p>
             </div>
             <Btn variant="ghost" onClick={() => nav("/cases")} data-testid="dash-see-all-cases">
               See all <ArrowRight className="h-4 w-4" />
@@ -71,11 +71,11 @@ export default function Dashboard() {
                 key={c.id || c._id}
                 data-testid={`dash-case-row-${c.id || c._id}`}
                 onClick={() => nav(`/cases/${c.id || c._id}`)}
-                className="w-full text-left flex items-center justify-between px-6 py-4 hover:bg-[#FAFAFA] transition-colors"
+                className="w-full text-left flex items-center justify-between px-6 py-4 hover:bg-[#FAFAFA] dark:hover:bg-[#0F172A] dark:bg-[#111827] transition-colors"
               >
                 <div className="min-w-0">
-                  <div className="font-medium text-[#0F172A] truncate">{c.title}</div>
-                  <div className="text-xs text-[#71717A] mt-0.5 truncate">
+                  <div className="font-medium text-[#0F172A] dark:text-[#E2E8F0] truncate">{c.title}</div>
+                  <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-0.5 truncate">
                     {c.case_number || "No case number"} · {c.court || "—"}
                   </div>
                 </div>
@@ -99,27 +99,27 @@ export default function Dashboard() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-          className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm">
-          <div className="px-6 py-4 border-b border-[#E4E4E7]">
-            <h3 className="font-serif-heading text-lg font-bold text-[#0F172A]">Recent AI actions</h3>
-            <p className="text-xs text-[#71717A]">Latest skill invocations</p>
+          className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm">
+          <div className="px-6 py-4 border-b border-[#E4E4E7] dark:border-[#1F2937]">
+            <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">Recent AI actions</h3>
+            <p className="text-xs text-[#71717A] dark:text-[#64748B]">Latest skill invocations</p>
           </div>
           <div className="divide-y divide-[#F4F4F5]">
             {aiLogs.slice(0, 8).map((l) => (
               <div key={l.id} className="px-6 py-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#0F172A]">{l.skill_key}</span>
+                  <span className="text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0]">{l.skill_key}</span>
                   <Badge tone={l.success ? "success" : "danger"}>
                     {l.credits_charged}c · {l.latency_ms}ms
                   </Badge>
                 </div>
-                <div className="text-[11px] text-[#71717A] mt-1">
+                <div className="text-[11px] text-[#71717A] dark:text-[#64748B] mt-1">
                   {new Date(l.created_at).toLocaleString()}
                 </div>
               </div>
             ))}
             {aiLogs.length === 0 && (
-              <div className="p-6 text-sm text-[#71717A]">No AI activity yet.</div>
+              <div className="p-6 text-sm text-[#71717A] dark:text-[#64748B]">No AI activity yet.</div>
             )}
           </div>
         </motion.div>

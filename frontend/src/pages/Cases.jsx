@@ -51,13 +51,13 @@ export default function Cases() {
         testId="cases-header"
       />
 
-      <div className="mb-4 flex items-center gap-2 border border-[#E4E4E7] rounded-md bg-white px-3 py-2 max-w-md">
-        <Search className="h-4 w-4 text-[#71717A]" />
+      <div className="mb-4 flex items-center gap-2 border border-[#E4E4E7] dark:border-[#1F2937] rounded-md bg-white dark:bg-[#111827] px-3 py-2 max-w-md">
+        <Search className="h-4 w-4 text-[#71717A] dark:text-[#64748B]" />
         <input
           data-testid="cases-search-input"
           value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Search title, case number, description…"
-          className="flex-1 bg-transparent outline-none text-sm placeholder:text-[#A1A1AA]"
+          className="flex-1 bg-transparent outline-none text-sm placeholder:text-[#A1A1AA] dark:placeholder:text-[#475569]"
         />
       </div>
 
@@ -79,14 +79,14 @@ export default function Cases() {
               transition={{ duration: 0.15 }}
               onClick={() => nav(`/cases/${c.id || c._id}`)}
               data-testid={`case-card-${c.id || c._id}`}
-              className="text-left rounded-lg border border-[#E4E4E7] bg-white p-5 shadow-sm hover:shadow-md hover:border-[#0F172A]/20 transition-all"
+              className="text-left rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] p-5 shadow-sm hover:shadow-md hover:border-[#0F172A]/20 transition-all"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="font-serif-heading text-base font-bold text-[#0F172A] truncate">
+                  <h3 className="font-serif-heading text-base font-bold text-[#0F172A] dark:text-[#E2E8F0] truncate">
                     {c.title}
                   </h3>
-                  <div className="text-xs text-[#71717A] mt-1 truncate">
+                  <div className="text-xs text-[#71717A] dark:text-[#64748B] mt-1 truncate">
                     {c.case_number || "No case number"} · {c.court || "—"}
                   </div>
                 </div>
@@ -95,20 +95,20 @@ export default function Cases() {
                 </Badge>
               </div>
               {c.description && (
-                <p className="mt-3 text-sm text-[#52525B] line-clamp-2 leading-relaxed">
+                <p className="mt-3 text-sm text-[#52525B] dark:text-[#94A3B8] line-clamp-2 leading-relaxed">
                   {c.description}
                 </p>
               )}
               {c.tags?.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1">
                   {c.tags.slice(0, 4).map((t) => (
-                    <span key={t} className="text-[10px] uppercase tracking-wider text-[#3F3F46] bg-[#F4F4F5] px-2 py-0.5 rounded">
+                    <span key={t} className="text-[10px] uppercase tracking-wider text-[#3F3F46] dark:text-[#CBD5E1] bg-[#F4F4F5] dark:bg-[#1F2937] px-2 py-0.5 rounded">
                       {t}
                     </span>
                   ))}
                 </div>
               )}
-              <div className="mt-4 text-[11px] text-[#71717A]">
+              <div className="mt-4 text-[11px] text-[#71717A] dark:text-[#64748B]">
                 Updated {new Date(c.updated_at).toLocaleDateString()}
               </div>
             </motion.button>
@@ -122,36 +122,36 @@ export default function Cases() {
           <motion.div
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
             data-testid="new-case-modal"
-            className="w-full max-w-lg rounded-lg bg-white border border-[#E4E4E7] shadow-lg"
+            className="w-full max-w-lg rounded-lg bg-white dark:bg-[#111827] border border-[#E4E4E7] dark:border-[#1F2937] shadow-lg"
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7]">
-              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A]">New case</h3>
-              <button onClick={() => setShowNew(false)} className="p-1 rounded hover:bg-[#F4F4F5]" data-testid="close-new-case">
-                <X className="h-4 w-4 text-[#71717A]" />
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7] dark:border-[#1F2937]">
+              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">New case</h3>
+              <button onClick={() => setShowNew(false)} className="p-1 rounded hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937]" data-testid="close-new-case">
+                <X className="h-4 w-4 text-[#71717A] dark:text-[#64748B]" />
               </button>
             </div>
             <form onSubmit={submit} className="px-6 py-5 space-y-4">
               <Field label="Title" required>
                 <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
                   data-testid="new-case-title"
-                  className="w-full rounded-md border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
+                  className="w-full rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Case number">
                   <input value={form.case_number} onChange={(e) => setForm({ ...form, case_number: e.target.value })}
                     data-testid="new-case-number"
-                    className="w-full rounded-md border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
+                    className="w-full rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
                 </Field>
                 <Field label="Court">
                   <input value={form.court} onChange={(e) => setForm({ ...form, court: e.target.value })}
                     data-testid="new-case-court"
-                    className="w-full rounded-md border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
+                    className="w-full rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
                 </Field>
               </div>
               <Field label="Client">
                 <select value={form.client_id} onChange={(e) => setForm({ ...form, client_id: e.target.value })}
                   data-testid="new-case-client"
-                  className="w-full rounded-md border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A] bg-white">
+                  className="w-full rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A] bg-white dark:bg-[#111827]">
                   <option value="">— No client —</option>
                   {clients.map((c) => (<option key={c.id || c._id} value={c.id || c._id}>{c.name}</option>))}
                 </select>
@@ -160,12 +160,12 @@ export default function Cases() {
                 <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })}
                   placeholder="bail, criminal, s.437"
                   data-testid="new-case-tags"
-                  className="w-full rounded-md border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
+                  className="w-full rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
               </Field>
               <Field label="Description">
                 <textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
                   data-testid="new-case-desc"
-                  className="w-full rounded-md border border-[#E4E4E7] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
+                  className="w-full rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#0F172A]" />
               </Field>
               <div className="flex justify-end gap-2 pt-2">
                 <Btn variant="outline" type="button" onClick={() => setShowNew(false)} data-testid="cancel-new-case">Cancel</Btn>
@@ -185,7 +185,7 @@ export default function Cases() {
 function Field({ label, children, required }) {
   return (
     <div>
-      <label className="text-xs uppercase tracking-[0.2em] font-medium text-[#52525B]">
+      <label className="text-xs uppercase tracking-[0.2em] font-medium text-[#52525B] dark:text-[#94A3B8]">
         {label}{required && <span className="text-[#DC2626]"> *</span>}
       </label>
       <div className="mt-2">{children}</div>

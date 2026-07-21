@@ -13,7 +13,7 @@ export default function Admin() {
         subtitle="MRR, plan distribution, top skills, and platform usage — for administrators only."
         testId="admin-header" />
       {!m ? (
-        <div className="text-sm text-[#71717A]">Loading analytics…</div>
+        <div className="text-sm text-[#71717A] dark:text-[#64748B]">Loading analytics…</div>
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -28,30 +28,30 @@ export default function Admin() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-            <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm p-5">
-              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A]">Plan distribution</h3>
+            <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm p-5">
+              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">Plan distribution</h3>
               <div className="mt-4 space-y-2">
                 {Object.entries(m.plan_distribution || {}).map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between text-sm">
-                    <span className="capitalize text-[#3F3F46]">{k}</span>
-                    <span className="tabular-nums font-medium text-[#0F172A]">{v}</span>
+                    <span className="capitalize text-[#3F3F46] dark:text-[#CBD5E1]">{k}</span>
+                    <span className="tabular-nums font-medium text-[#0F172A] dark:text-[#E2E8F0]">{v}</span>
                   </div>
                 ))}
                 {Object.keys(m.plan_distribution || {}).length === 0 && (
-                  <div className="text-sm text-[#71717A]">No subscriptions yet.</div>
+                  <div className="text-sm text-[#71717A] dark:text-[#64748B]">No subscriptions yet.</div>
                 )}
               </div>
             </div>
-            <div className="rounded-lg border border-[#E4E4E7] bg-white shadow-sm p-5">
-              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A]">Top AI skills</h3>
+            <div className="rounded-lg border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] shadow-sm p-5">
+              <h3 className="font-serif-heading text-lg font-bold text-[#0F172A] dark:text-[#E2E8F0]">Top AI skills</h3>
               <div className="mt-4 space-y-2">
                 {(m.top_skills || []).map((s) => (
                   <div key={s._id} className="flex items-center justify-between text-sm">
-                    <span className="text-[#3F3F46]">{s._id}</span>
-                    <span className="tabular-nums text-[#71717A]">{s.count} runs · {s.credits}c</span>
+                    <span className="text-[#3F3F46] dark:text-[#CBD5E1]">{s._id}</span>
+                    <span className="tabular-nums text-[#71717A] dark:text-[#64748B]">{s.count} runs · {s.credits}c</span>
                   </div>
                 ))}
-                {(m.top_skills || []).length === 0 && <div className="text-sm text-[#71717A]">No AI activity yet.</div>}
+                {(m.top_skills || []).length === 0 && <div className="text-sm text-[#71717A] dark:text-[#64748B]">No AI activity yet.</div>}
               </div>
             </div>
           </div>

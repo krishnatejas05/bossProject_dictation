@@ -24,10 +24,10 @@ function TB({ children, onClick, active, disabled, label, testId }) {
       disabled={disabled}
       aria-label={label}
       title={label}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-[#0F172A] transition-colors ${
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-[#0F172A] dark:text-[#E2E8F0] transition-colors ${
         active
           ? "bg-[#0F172A] text-white border-[#0F172A]"
-          : "bg-white border-[#E4E4E7] hover:bg-[#F4F4F5]"
+          : "bg-white dark:bg-[#111827] border-[#E4E4E7] dark:border-[#1F2937] hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937]"
       } disabled:opacity-40 disabled:cursor-not-allowed`}
     >
       {children}
@@ -44,7 +44,7 @@ export default function EditorToolbar({ editor }) {
   const chain = () => editor.chain().focus();
 
   return (
-    <div className="sticky top-[57px] z-20 flex flex-wrap items-center gap-1.5 border-b border-[#E4E4E7] bg-white px-4 py-2 rounded-t-lg">
+    <div className="sticky top-[57px] z-20 flex flex-wrap items-center gap-1.5 border-b border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] px-4 py-2 rounded-t-lg">
       <TB
         testId="tb-bold"
         label="Bold"

@@ -61,7 +61,7 @@ billing, audit logs, Docker, Jenkins CI/CD, Kubernetes, monitoring, and premium 
 - Azure Speech-to-Text integration (backend token exchange)
 
 ### P2
-- Dark mode toggle (design tokens already CSS-var-based)
+- ~~Dark mode toggle~~ ✅ (2026-02-20) — `next-themes` provider, header toggle, persisted per-user in localStorage, dark palette for all pages
 - Similar case retrieval with grounded citations from a public case corpus
 - Fine-grained permissions per case (share with assistant)
 - Encryption at rest for uploads

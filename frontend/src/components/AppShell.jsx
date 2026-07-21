@@ -9,6 +9,7 @@ import {
 import { useAuthStore } from "@/lib/auth";
 import { authApi } from "@/lib/api";
 import { toast } from "sonner";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, testId: "nav-dashboard" },
@@ -37,23 +38,23 @@ export default function AppShell() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F8F9FA] text-[#18181B]">
+    <div className="min-h-screen flex bg-[#F8F9FA] dark:bg-[#0B0F14] text-[#18181B] dark:text-[#F1F5F9]">
       {/* Sidebar */}
       <aside
         data-testid="app-sidebar"
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 border-r border-[#E4E4E7] bg-white flex flex-col transform ${
+        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 border-r border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] flex flex-col transform ${
           open ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0 transition-transform duration-200`}
       >
-        <div className="h-16 flex items-center gap-3 px-5 border-b border-[#E4E4E7]">
+        <div className="h-16 flex items-center gap-3 px-5 border-b border-[#E4E4E7] dark:border-[#1F2937]">
           <div className="h-9 w-9 rounded-md bg-[#0F172A] text-white grid place-items-center">
             <Scale className="h-4 w-4" />
           </div>
           <div>
-            <div className="font-serif-heading text-[15px] font-bold tracking-tight text-[#0F172A] leading-none">
+            <div className="font-serif-heading text-[15px] font-bold tracking-tight text-[#0F172A] dark:text-[#E2E8F0] leading-none">
               Dictly Legal
             </div>
-            <div className="text-[10px] text-[#71717A] mt-1 uppercase tracking-[0.2em]">
+            <div className="text-[10px] text-[#71717A] dark:text-[#64748B] mt-1 uppercase tracking-[0.2em]">
               AI Legal OS
             </div>
           </div>
@@ -70,7 +71,7 @@ export default function AppShell() {
                 `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-[#0F172A] text-white"
-                    : "text-[#3F3F46] hover:bg-[#F4F4F5]"
+                    : "text-[#3F3F46] dark:text-[#CBD5E1] hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937]"
                 }`
               }
             >
@@ -80,19 +81,19 @@ export default function AppShell() {
           ))}
         </nav>
 
-        <div className="border-t border-[#E4E4E7] p-3">
-          <div className="rounded-md bg-[#F8F9FA] border border-[#E4E4E7] p-3">
-            <div className="flex items-center gap-2 text-xs text-[#52525B]">
-              <Zap className="h-3.5 w-3.5 text-[#0F172A]" />
+        <div className="border-t border-[#E4E4E7] dark:border-[#1F2937] p-3">
+          <div className="rounded-md bg-[#F8F9FA] dark:bg-[#0B0F14] border border-[#E4E4E7] dark:border-[#1F2937] p-3">
+            <div className="flex items-center gap-2 text-xs text-[#52525B] dark:text-[#94A3B8]">
+              <Zap className="h-3.5 w-3.5 text-[#0F172A] dark:text-[#E2E8F0]" />
               <span className="uppercase tracking-[0.18em] font-medium">AI Credits</span>
             </div>
             <div
               data-testid="sidebar-credits"
-              className="mt-1 font-serif-heading text-2xl font-bold text-[#0F172A] tabular-nums"
+              className="mt-1 font-serif-heading text-2xl font-bold text-[#0F172A] dark:text-[#E2E8F0] tabular-nums"
             >
               {(user?.ai_credits_balance ?? 0).toLocaleString("en-IN")}
             </div>
-            <div className="mt-1 text-[11px] text-[#71717A]">
+            <div className="mt-1 text-[11px] text-[#71717A] dark:text-[#64748B]">
               on <span className="uppercase tracking-wider">{user?.plan_key || "free"}</span> plan
             </div>
           </div>
@@ -109,28 +110,29 @@ export default function AppShell() {
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-[#E4E4E7] bg-white/90 backdrop-blur sticky top-0 z-20">
+        <header className="h-16 border-b border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827]/90 backdrop-blur sticky top-0 z-20">
           <div className="h-full px-6 flex items-center justify-between">
             <button
               onClick={() => setOpen(true)}
-              className="lg:hidden inline-flex items-center gap-2 text-[#0F172A]"
+              className="lg:hidden inline-flex items-center gap-2 text-[#0F172A] dark:text-[#E2E8F0]"
               data-testid="sidebar-open-btn"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="ml-auto flex items-center gap-3">
+              <ThemeToggle />
               <div className="hidden sm:flex flex-col items-end mr-2">
-                <span className="text-[11px] text-[#71717A] uppercase tracking-[0.18em]">
+                <span className="text-[11px] text-[#71717A] dark:text-[#64748B] uppercase tracking-[0.18em]">
                   {user?.role}
                 </span>
-                <span className="text-sm font-medium text-[#0F172A]">
+                <span className="text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0]">
                   {user?.display_name}
                 </span>
               </div>
               <button
                 data-testid="logout-btn"
                 onClick={doLogout}
-                className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] px-3 py-1.5 text-sm text-[#0F172A] hover:bg-[#F4F4F5] transition-colors"
+                className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] dark:border-[#1F2937] px-3 py-1.5 text-sm text-[#0F172A] dark:text-[#E2E8F0] hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] dark:bg-[#1F2937] transition-colors"
               >
                 <LogOut className="h-4 w-4" />
                 Sign out
