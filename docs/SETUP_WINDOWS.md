@@ -388,19 +388,28 @@ uvicorn server:app --host 0.0.0.0 --port 8001 --reload
 
 **Expected:**
 ```
+INFO:     Will watch for changes in these directories: ['…\backend']
 INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process
+INFO:     Started server process
+INFO:     Waiting for application startup.
 INFO:     Application startup complete.
-{"event": "seed.plans.done", "level": "info"}
-{"event": "seed.skills.done", "level": "info"}
-{"event": "seed.admin.created", "email": "admin@dictly.local"}
+{"ts": "…", "level": "INFO", "logger": "server", "msg": "startup_begin", …}
+{"ts": "…", "level": "INFO", "logger": "server", "msg": "startup_ready", …}
 ```
 
-On first start, seeds create:
-- **5 subscription plans** (Free, Starter, Pro, Firm, Enterprise)
+Between `startup_begin` and `startup_ready`, the app seeds:
+- **5 subscription plans** (Free, Starter, Professional, Law Firm, Enterprise)
 - **10 built-in AI skills** (grammar_fix, rephrase, legal_tone, summary, timeline, facts, client_summary, draft, similar_case, simplify)
-- The **admin user** — see [Section 7](#7-default-login-credentials).
+- **3 demo users** — see [Section 7](#7-default-login-credentials).
 
-Check: open **http://localhost:8001/api/health** → `{ "status": "ok" }`.
+Seeding is **idempotent** — safe to restart at any time; existing users/plans/skills are refreshed, not duplicated.
+
+Check: open **http://localhost:8001/api/health** in your browser. You should see something like:
+
+```json
+{"status":"ok","time":"2026-07-23T11:48:38.648448+00:00"}
+```
 
 Leave this window running.
 
@@ -519,17 +528,17 @@ All 6 green ✅ → your local Dictly Legal is fully working.
 
 ## 7. Default Login Credentials
 
-On the **first backend start**, an admin account is seeded:
+On startup the backend seeds **three demo accounts** (idempotent — passwords are refreshed on every restart):
 
-| Field    | Value                    |
-|----------|--------------------------|
-| Email    | `admin@dictly.local`     |
-| Password | `Admin@12345`            |
-| Role     | `admin`                  |
+| Role                 | Email                     | Password        |
+|----------------------|---------------------------|-----------------|
+| Admin                | `admin@dictly.legal`      | `Admin@12345`   |
+| Lawyer (Advocate)    | `lawyer@dictly.legal`     | `Lawyer@12345`  |
+| Legal Assistant      | `assistant@dictly.legal`  | `Assist@12345`  |
 
-> ⚠️ Change this password **immediately** (Profile → Change Password) before deploying anywhere accessible from the internet.
+> ⚠️ Change these passwords **immediately** (Profile → Change Password) before deploying anywhere reachable from the internet.
 
-If these don't work, they've been customised — check `backend\src\seed.py` or ask a teammate.
+If they don't work, they've been customised — check `backend\src\seed.py` or ask a teammate.
 
 ---
 
