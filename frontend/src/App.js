@@ -13,7 +13,6 @@ import Workspace from "@/pages/Workspace";
 import Subscription from "@/pages/Subscription";
 import AuditLogs from "@/pages/AuditLogs";
 import Admin from "@/pages/Admin";
-import IndiaCode from "@/pages/IndiaCode";
 
 function RequireAuth() {
   const isAuthed = useAuthStore((s) => !!s.accessToken);
@@ -57,7 +56,6 @@ function App() {
               <Route path="/clients" element={<Navigate to="/workspaces" replace />} />
               <Route path="/subscription" element={<Subscription />} />
               <Route path="/audit" element={<AuditLogs />} />
-              <Route path="/india-code" element={<IndiaCode />} />
               <Route element={<RequireAdmin />}>
                 <Route path="/admin" element={<Admin />} />
               </Route>

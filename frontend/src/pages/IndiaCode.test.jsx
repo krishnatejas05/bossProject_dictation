@@ -1,9 +1,10 @@
-import { renderToStaticMarkup } from "react-dom/server";
-import IndiaCode from "./IndiaCode";
+import { INDIA_CODE_LINK } from "../constants/indiaCode";
 
-test("embeds the India Code homepage with an accessible title", () => {
-  const markup = renderToStaticMarkup(<IndiaCode />);
-
-  expect(markup).toContain('src="https://www.indiacode.nic.in/"');
-  expect(markup).toContain('title="India Code legal reference"');
+test("opens India Code in a new browser tab", () => {
+  expect(INDIA_CODE_LINK).toEqual(expect.objectContaining({
+    label: "India Code",
+    href: "https://www.indiacode.nic.in/",
+    target: "_blank",
+    rel: "noopener noreferrer",
+  }));
 });

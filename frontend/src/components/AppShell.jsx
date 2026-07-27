@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/lib/auth";
 import { authApi } from "@/lib/api";
+import { INDIA_CODE_LINK } from "@/constants/indiaCode";
 import { toast } from "sonner";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -16,7 +17,7 @@ const NAV = [
   { to: "/workspaces", label: "Workspaces", icon: FolderKanban, testId: "nav-workspaces" },
   { to: "/subscription", label: "Subscription", icon: CreditCard, testId: "nav-subscription" },
   { to: "/audit", label: "Audit Log", icon: ShieldCheck, testId: "nav-audit" },
-  { to: "/india-code", label: "India Code", icon: BookOpen, testId: "nav-india-code" },
+  { ...INDIA_CODE_LINK, icon: BookOpen },
 ];
 
 export default function AppShell() {
@@ -60,7 +61,20 @@ export default function AppShell() {
         </div>
 
         <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-          {nav_items.map((n) => (
+          {nav_items.map((n) => n.href ? (
+            <a
+              key={n.href}
+              href={n.href}
+              target={n.target}
+              rel={n.rel}
+              data-testid={n.testId}
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#3F3F46] transition-colors hover:bg-[#F4F4F5] dark:bg-[#1F2937] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]"
+            >
+              <n.icon className="h-4 w-4" />
+              {n.label}
+            </a>
+          ) : (
             <NavLink
               key={n.to}
               to={n.to}
