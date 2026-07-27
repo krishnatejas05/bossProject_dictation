@@ -4,7 +4,7 @@ import { NavLink, useNavigate, Outlet } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Scale, LayoutDashboard, FolderKanban, Users, Sparkles, CreditCard,
-  ShieldCheck, LineChart, LogOut, Menu, X, ChevronDown, Zap,
+  ShieldCheck, LineChart, LogOut, Menu, X, ChevronDown, Zap, BookOpen,
 } from "lucide-react";
 import { useAuthStore } from "@/lib/auth";
 import { authApi } from "@/lib/api";
@@ -16,6 +16,7 @@ const NAV = [
   { to: "/workspaces", label: "Workspaces", icon: FolderKanban, testId: "nav-workspaces" },
   { to: "/subscription", label: "Subscription", icon: CreditCard, testId: "nav-subscription" },
   { to: "/audit", label: "Audit Log", icon: ShieldCheck, testId: "nav-audit" },
+  { to: "/india-code", label: "India Code", icon: BookOpen, testId: "nav-india-code" },
 ];
 
 export default function AppShell() {
