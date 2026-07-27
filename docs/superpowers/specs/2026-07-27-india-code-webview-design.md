@@ -2,28 +2,25 @@
 
 ## Goal
 
-Give authenticated Dictly Legal users an in-application India Code reference page at `https://www.indiacode.nic.in/`.
+Give authenticated Dictly Legal users a dependable India Code reference link at `https://www.indiacode.nic.in/`.
 
 ## User experience
 
 - The main sidebar gains an **India Code** item alongside the existing legal-workflow navigation.
-- Selecting it routes to `/india-code` and renders a dedicated page within the existing app shell.
-- The page provides a concise title and an iframe that fills the available content area and loads the India Code home page.
-- The iframe has a descriptive title for accessibility and supports normal embedded browsing.
+- Selecting it opens the India Code home page in a new browser tab, while the Dictly Legal tab remains open.
+- The link has an external-link indicator and safe `noopener noreferrer` relationship attributes.
 
 ## Architecture
 
-- Add an `IndiaCode` page component under `frontend/src/pages`.
-- Register the authenticated `/india-code` route in `frontend/src/App.js`.
-- Add the sidebar entry in `frontend/src/components/AppShell.jsx`, using an existing Lucide legal/reference-style icon and the current active-link styling.
+- Add an external-link entry in `frontend/src/components/AppShell.jsx`, alongside the existing sidebar navigation.
+- The link is a normal anchor rather than an iframe or programmatic popup, so it is opened directly from the user's click and is not blocked by popup controls.
 - No backend changes, storage, or new dependencies are required.
 
 ## Error handling
 
-The page loads the remote website directly. If the India Code server denies iframe embedding via its security headers, browser policy will prevent the page from displaying; this cannot be overridden by the frontend. The initial implementation will still present the embedded view as requested and will not add an external-navigation fallback.
+India Code denies iframe embedding through browser security headers. The sidebar therefore opens the site as a top-level browser page, where those headers do not apply. The app cannot choose a particular browser; the operating system uses the user's default browser.
 
 ## Verification
 
-- Production build completes successfully.
-- Authenticated navigation exposes the India Code item.
-- The `/india-code` route mounts the iframe with the requested URL.
+- The focused navigation test verifies the external URL, new-tab target, and security relationship attributes.
+- Authenticated navigation exposes the India Code item as a direct external link.
