@@ -129,6 +129,15 @@ export const transcriptsApi = {
   save: (payload) => api.post("/transcripts", payload),
   update: (id, payload) => api.put(`/transcripts/${id}`, payload),
   remove: (id) => api.delete(`/transcripts/${id}`),
+  uploadAudio: (caseId, file, language) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("case_id", caseId);
+    fd.append("language", language);
+    return api.post("/transcripts/upload-audio", fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
 };
 
 // legacy grammar (used from DictationPage for AI grammar polish)

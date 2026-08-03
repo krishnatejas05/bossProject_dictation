@@ -15,10 +15,10 @@ import { PageHeader, Btn, EmptyState } from "@/components/ui-kit";
 import { storage } from "@/utils/storage";
 import { requestMicPermission, listMicrophones } from "@/utils/microphone";
 import { createSpeechController, isSpeechSupported } from "@/utils/speechRecognition";
-import { cleanupHtmlPreservingTags } from "@/utils/grammarCheck";
+import { buildParagraphHtml, cleanupHtmlPreservingTags, ruleBasedCleanup } from "@/utils/grammarCheck";
 import { exportToPdf } from "@/utils/exportPdf";
 import { exportToDocx } from "@/utils/exportDocx";
-import { casesApi, documentsApi, grammarApi, transcriptsApi } from "@/lib/api";
+import { aiApi, casesApi, documentsApi, grammarApi, transcriptsApi } from "@/lib/api";
 
 const LANGUAGES = [
   { value: "en-IN", label: "English (India)" },
@@ -55,6 +55,7 @@ export default function Workspace() {
   const [supported] = useState(isSpeechSupported());
   const [micPermission, setMicPermission] = useState(null);
   const [duration, setDuration] = useState(0);
+  const [audioUploading, setAudioUploading] = useState(false);
 
   const editorRef = useRef(null);
   const speechRef = useRef(null);
@@ -161,19 +162,87 @@ export default function Workspace() {
     const ed = editorRef.current; if (!ed) return;
     const html = ed.getHTML(); const plain = ed.getText().trim();
     if (!plain) return toast.message("Nothing to clean up yet.");
-    ed.commands.setContent(cleanupHtmlPreservingTags(html), false);
-    if (language !== "en-IN") return toast.success("Applied basic cleanup. AI polish is English-only.");
+
+    const fallbackCleanup = () => {
+      ed.commands.setContent(cleanupHtmlPreservingTags(html), false);
+    };
+
+    if (language !== "en-IN") {
+      fallbackCleanup();
+      return toast.success("Applied basic cleanup. AI polish is English-only.");
+    }
+
     setAiLoading(true);
     try {
-      const { data } = await grammarApi.cleanup(ed.getText(), language);
-      if (data?.cleaned && data.cleaned !== ed.getText()) {
-        const paras = data.cleaned.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-        const newHtml = paras.map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br/>")}</p>`).join("");
-        ed.commands.setContent(newHtml || `<p>${data.cleaned}</p>`, false);
-        toast.success("Grammar cleaned (AI + rules)");
-      } else { toast.success("Applied basic cleanup"); }
-    } catch { toast.success("Applied basic cleanup (AI unavailable)"); }
-    finally { setAiLoading(false); }
+      const { data } = await aiApi.run({
+        skill_key: "grammar_fix",
+        input_text: ed.getText(),
+        case_id: id || null,
+        use_rag: false,
+      });
+      const cleanedText = data?.output?.trim();
+      if (cleanedText && cleanedText !== ed.getText().trim()) {
+        ed.commands.setContent(buildParagraphHtml(cleanedText), false);
+        toast.success("Grammar cleaned with Legal AI skills");
+      } else {
+        fallbackCleanup();
+        toast.success("Applied basic cleanup");
+      }
+    } catch (e) {
+      const rootCause = e?.response?.data?.detail || e?.message || "AI skill unavailable";
+      try {
+        const { data } = await grammarApi.cleanup(ed.getText(), language);
+        const cleanedText = data?.cleaned?.trim();
+        if (cleanedText && cleanedText !== ed.getText().trim()) {
+          ed.commands.setContent(buildParagraphHtml(cleanedText), false);
+          toast.success("Grammar cleaned with Legal AI skills");
+        } else {
+          fallbackCleanup();
+          const reason = rootCause.includes("EMERGENT_LLM_KEY")
+            ? "backend LLM key not configured"
+            : rootCause;
+          toast.success(`Applied basic cleanup (${reason})`);
+        }
+      } catch (fallbackErr) {
+        fallbackCleanup();
+        const fallbackReason = fallbackErr?.response?.data?.detail || fallbackErr?.message || rootCause;
+        const reason = fallbackReason.includes("EMERGENT_LLM_KEY")
+          ? "backend LLM key not configured"
+          : fallbackReason;
+        toast.success(`Applied basic cleanup (${reason})`);
+      }
+    } finally { setAiLoading(false); }
+  };
+
+  const handleAudioUpload = async (file) => {
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error("Audio exceeds 25MB limit");
+      return;
+    }
+    setAudioUploading(true);
+    try {
+      const { data } = await transcriptsApi.uploadAudio(id, file, language);
+      const text = data?.text?.trim();
+      if (!text) {
+        toast.error("No transcription text was returned");
+        return;
+      }
+      const ed = editorRef.current;
+      if (!ed) return;
+      const cleanedText = ruleBasedCleanup(text);
+      if (!cleanedText) {
+        toast.error("Transcription returned empty text after cleanup");
+        return;
+      }
+      ed.commands.focus("end");
+      ed.commands.insertContent({ type: "text", text: `${cleanedText} ` });
+      toast.success("Audio transcribed and cleaned into the draft");
+    } catch (e) {
+      toast.error(e?.response?.data?.detail || "Audio transcription failed");
+    } finally {
+      setAudioUploading(false);
+    }
   };
   const handleClear = () => {
     const ed = editorRef.current; if (!ed) return;
@@ -317,6 +386,8 @@ export default function Workspace() {
         status={status} interim={interim}
         onRecord={handleRecord} onPause={handlePause} onResume={handleResume} onStop={handleStop}
         supported={supported}
+        onAudioUpload={handleAudioUpload}
+        isUploadingAudio={audioUploading}
       />
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">

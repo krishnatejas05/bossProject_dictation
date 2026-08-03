@@ -1,4 +1,4 @@
-import { Mic, Play, Pause, Square, RotateCcw } from "lucide-react";
+import { AudioLines, Loader2, Mic, Play, Pause, Square, RotateCcw } from "lucide-react";
 
 const STATUS_CONFIG = {
   idle: { label: "Idle", color: "bg-[#A1A1AA]" },
@@ -21,6 +21,8 @@ export default function RecorderControls({
   onResume,
   onStop,
   supported,
+  onAudioUpload,
+  isUploadingAudio,
 }) {
   const s = STATUS_CONFIG[status] || STATUS_CONFIG.idle;
   const isRecording = status === "recording";
@@ -133,6 +135,24 @@ export default function RecorderControls({
           <Square className="h-4 w-4" />
           Stop
         </button>
+
+        <label
+          data-testid="upload-audio-btn"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#E4E4E7] dark:border-[#1F2937] bg-white dark:bg-[#111827] px-4 py-2.5 text-sm font-medium text-[#0F172A] dark:text-[#E2E8F0] hover:bg-[#F4F4F5] dark:hover:bg-[#1F2937] transition-colors"
+        >
+          {isUploadingAudio ? <Loader2 className="h-4 w-4 animate-spin" /> : <AudioLines className="h-4 w-4" />}
+          {isUploadingAudio ? "Transcribing..." : "Transcribe audio"}
+          <input
+            type="file"
+            accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.mpeg,.mp4,.flac,.aac"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onAudioUpload(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
 
         {/* Interim text preview */}
         {interim && (

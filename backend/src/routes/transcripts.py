@@ -68,7 +68,7 @@ async def upload_audio_for_transcription(
     try:
         text = transcribe_audio(contents, file.filename, language)
     except AudioTranscriptionError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Audio transcription is temporarily unavailable") from exc
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
 
     await audit(user.id, "audio.transcribe", "transcript", case_id,
                request_id=request_id_from(request),

@@ -1,120 +1,89 @@
-# India Code Webview Implementation Plan
+# India Code External Link Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add an authenticated India Code sidebar tab that displays `https://www.indiacode.nic.in/` inside Dictly Legal.
+**Goal:** Change the authenticated India Code sidebar item to open `https://www.indiacode.nic.in/` in a new browser tab.
 
-**Architecture:** A focused `IndiaCode` page owns the embedded remote content. The existing React Router route places that page beneath `AppShell`, while a new `NAV` item exposes it through the sidebar without changing backend services or dependencies.
+**Architecture:** `AppShell` renders ordinary router links for internal pages and a direct anchor for the India Code external page. The anchor opens the remote site directly from a click, avoiding both iframe blocking and popup blocking.
 
-**Tech Stack:** React 19, React Router 7, Tailwind CSS, Lucide React, CRACO/Create React App.
+**Tech Stack:** React 19, React Router 7, Tailwind CSS, Lucide React, Jest via CRACO/Create React App.
 
 ## Global Constraints
 
 - Use the exact remote URL: `https://www.indiacode.nic.in/`.
-- Keep the feature inside authenticated `AppShell` navigation at `/india-code`.
+- Do not embed India Code in an iframe or retain an `/india-code` route.
+- Open the URL with `target="_blank"` and `rel="noopener noreferrer"`.
 - Do not add dependencies or backend changes.
-- Do not implement an external-browser fallback.
-- Preserve the established light/dark styling and accessibility conventions.
 
 ---
 
 ## File Structure
 
-- Create `frontend/src/pages/IndiaCode.jsx`: dedicated India Code page and iframe.
-- Modify `frontend/src/App.js`: import and register the authenticated route.
-- Modify `frontend/src/components/AppShell.jsx`: expose the India Code navigation item.
+- Modify `frontend/src/components/AppShell.jsx`: declare the external navigation item and render it as an anchor.
+- Modify `frontend/src/App.js`: remove the unused India Code page import and route.
+- Delete `frontend/src/pages/IndiaCode.jsx`: remove the blocked iframe implementation.
+- Modify `frontend/src/pages/IndiaCode.test.jsx`: verify the exported navigation configuration instead of the removed iframe page.
 
-### Task 1: India Code page, route, and navigation
+### Task 1: Replace the blocked iframe with an external sidebar link
 
 **Files:**
-- Create: `frontend/src/pages/IndiaCode.jsx`
-- Modify: `frontend/src/App.js`
 - Modify: `frontend/src/components/AppShell.jsx`
+- Modify: `frontend/src/App.js`
+- Modify: `frontend/src/pages/IndiaCode.test.jsx`
+- Delete: `frontend/src/pages/IndiaCode.jsx`
 
 **Interfaces:**
-- Consumes: authenticated outlet in `App.js` and the `NAV` array in `AppShell.jsx`.
-- Produces: default `IndiaCode()` React component mounted at `/india-code`, plus the `nav-india-code` sidebar control.
+- Consumes: `NAV` exported from `AppShell.jsx`.
+- Produces: an India Code configuration item with `href`, `target`, and `rel` fields.
 
-- [ ] **Step 1: Confirm the existing app has no dedicated frontend test harness**
+- [ ] **Step 1: Write the failing navigation test**
 
-Run: `find frontend/src -name '*.test.*' -o -name '*.spec.*'`
-
-Expected: no existing page or navigation tests, so use the project’s production build as the focused compile and integration check without introducing a new test dependency.
-
-- [ ] **Step 2: Add the failing route import and route declaration**
-
-In `frontend/src/App.js`, add the import and route before creating the page:
+Replace the iframe assertion in `frontend/src/pages/IndiaCode.test.jsx` with:
 
 ```jsx
-import IndiaCode from "@/pages/IndiaCode";
+import { NAV } from "../components/AppShell";
 
-// inside the authenticated AppShell route
-<Route path="/india-code" element={<IndiaCode />} />
+test("opens India Code in a new browser tab", () => {
+  expect(NAV).toContainEqual(expect.objectContaining({
+    label: "India Code",
+    href: "https://www.indiacode.nic.in/",
+    target: "_blank",
+    rel: "noopener noreferrer",
+  }));
+});
 ```
 
-- [ ] **Step 3: Run the production build to verify it fails**
+- [ ] **Step 2: Run the test to verify it fails**
 
-Run: `yarn build`
+Run: `CI=true yarn test --watchAll=false IndiaCode.test.jsx`
 
-Expected: FAIL with a module-resolution error for `@/pages/IndiaCode` because the page has not yet been created.
+Expected: FAIL because `NAV` is not exported and the current item is an internal route.
 
-- [ ] **Step 4: Create the minimal embedded page**
+- [ ] **Step 3: Implement the external item and remove the iframe route**
 
-Create `frontend/src/pages/IndiaCode.jsx` with the exact component:
+In `AppShell.jsx`, export `NAV`, change the India Code item to include its `href`, `target`, and `rel`, and branch the sidebar rendering so items with `href` render as anchors. In `App.js`, remove the `IndiaCode` import and `/india-code` route. Delete the iframe component file.
 
-```jsx
-export default function IndiaCode() {
-  return (
-    <section className="flex min-h-[calc(100vh-8rem)] flex-col gap-5">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#71717A] dark:text-[#94A3B8]">
-          Legal Reference
-        </p>
-        <h1 className="mt-1 font-serif-heading text-3xl font-bold text-[#0F172A] dark:text-[#E2E8F0]">
-          India Code
-        </h1>
-      </div>
-      <div className="flex-1 overflow-hidden rounded-lg border border-[#E4E4E7] bg-white shadow-sm dark:border-[#1F2937] dark:bg-[#111827]">
-        <iframe
-          src="https://www.indiacode.nic.in/"
-          title="India Code legal reference"
-          className="h-full min-h-[720px] w-full border-0"
-        />
-      </div>
-    </section>
-  );
-}
-```
+- [ ] **Step 4: Run the test to verify it passes**
 
-- [ ] **Step 5: Add the sidebar item**
+Run: `CI=true yarn test --watchAll=false IndiaCode.test.jsx`
 
-In `frontend/src/components/AppShell.jsx`, import `BookOpen` from `lucide-react` and append this entry to the existing `NAV` array:
+Expected: PASS with one passing test.
 
-```jsx
-{ to: "/india-code", label: "India Code", icon: BookOpen, testId: "nav-india-code" },
-```
+- [ ] **Step 5: Verify the source contract**
 
-- [ ] **Step 6: Run the production build to verify it passes**
+Run: `rg -n 'https://www\\.indiacode\\.nic\\.in/|target: "_blank"|noopener noreferrer|nav-india-code' src/components/AppShell.jsx src/pages/IndiaCode.test.jsx`
 
-Run: `yarn build`
+Expected: the exact URL, target, relationship attributes, and navigation test id are present; no `IndiaCode` import, route, or page file remains.
 
-Expected: PASS with a generated `frontend/build` directory and no compilation errors.
-
-- [ ] **Step 7: Inspect the built source contract**
-
-Run: `rg -n 'india-code|https://www\.indiacode\.nic\.in/|nav-india-code' frontend/src/App.js frontend/src/components/AppShell.jsx frontend/src/pages/IndiaCode.jsx`
-
-Expected: route, sidebar test id, and exact iframe URL each appear once in the intended file.
-
-- [ ] **Step 8: Commit the implementation**
+- [ ] **Step 6: Commit the behavior change**
 
 ```bash
-git add frontend/src/App.js frontend/src/components/AppShell.jsx frontend/src/pages/IndiaCode.jsx
-git commit -m "feat: add India Code webview"
+git add frontend/src/App.js frontend/src/components/AppShell.jsx frontend/src/pages/IndiaCode.jsx frontend/src/pages/IndiaCode.test.jsx
+git commit -m "fix: open India Code externally"
 ```
 
 ## Plan Self-Review
 
-- Spec coverage: Task 1 creates the dedicated page, authenticated route, sidebar entry, full-height embedded URL, accessible iframe title, and build/source verification. No backend or dependency work is included.
-- Placeholder scan: no placeholders or deferred implementation wording remain.
-- Type consistency: `IndiaCode` is the default export, import, and JSX route element name throughout.
+- Spec coverage: the task removes the denied iframe and replaces it with a direct, user-initiated external link using the exact URL and safe browser attributes.
+- Placeholder scan: no implementation placeholders remain.
+- Type consistency: `NAV` is exported in the implementation and imported by the test under the same name.

@@ -2,6 +2,20 @@
 // Does NOT change legal words or meaning. It only tidies obvious noise.
 // The AI-based cleanup lives on the backend and can be swapped in later.
 
+export function buildParagraphHtml(text) {
+  if (!text) return "<p></p>";
+  const paras = text
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  if (paras.length === 0) return "<p></p>";
+
+  return paras
+    .map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br/>")}</p>`)
+    .join("");
+}
+
 export function ruleBasedCleanup(text) {
   if (!text) return "";
   let t = text;
